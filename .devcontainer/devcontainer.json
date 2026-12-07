@@ -1,0 +1,22 @@
+{
+  "name": "React + Vite",
+  "build": { "dockerfile": "Dockerfile" },
+
+  "containerUser": "node",
+  "remoteUser": "node",
+
+  "workspaceMount": "source=${localWorkspaceFolder},target=/workspace,type=bind",
+  "workspaceFolder": "/workspace",
+
+  "runArgs": ["--cap-drop=ALL", "--security-opt=no-new-privileges"],
+
+  "forwardPorts": [5173],
+
+  "postCreateCommand": "npm install",
+
+  "customizations": {
+    "vscode": {
+      "extensions": ["anthropic.claude-code"]
+    }
+  }
+}
