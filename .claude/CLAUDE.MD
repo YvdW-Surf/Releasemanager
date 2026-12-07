@@ -89,6 +89,9 @@ Before considering a task complete:
 - Run the production build.
 - Inspect the final git diff.
 - Report all checks and their results.
+- ESLint is mandatory for all source code changes.
+- Never consider implementation complete with unresolved
+  ESLint errors.
 
 Never claim a check passed if it was not executed.
 

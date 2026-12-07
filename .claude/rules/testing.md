@@ -17,6 +17,18 @@ Before declaring a task complete:
 3. Run relevant unit tests.
 4. Run the production build.
 
+## ESLint Requirements
+
+- ESLint is the mandatory static analysis tool.
+- Run `npm run lint` after implementing changes.
+- Resolve all ESLint errors before completing a task.
+- Do not disable ESLint rules simply to make the build pass.
+- Do not use eslint-disable comments without justification.
+- If an ESLint rule needs to be disabled, explain why.
+- Do not modify eslint.config.mjs without developer approval.
+- Never use `npm run lint:fix` on the entire project
+  without first inspecting the existing Git changes.
+
 ## Test Coverage
 
 - Add tests for new business logic.
@@ -33,3 +45,8 @@ Always report:
 - Failed checks.
 - Checks that could not be executed.
 - Known limitations.
+- ESLint execution status.
+- Number of errors.
+- Number of warnings.
+- Any unresolved lint issues.
+
