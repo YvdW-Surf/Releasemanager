@@ -104,7 +104,18 @@ Never claim a check passed if it was not executed.
 - Never overwrite unrelated modifications.
 - Never amend existing commits without approval.
 
-## 9. Communication
+## 9, Execution Budget
+
+- Keep changes within the agreed task scope.
+- Prefer small, reviewable changes.
+- For normal features, aim for a maximum of 8 modified files.
+- For bug fixes, aim for a maximum of 5 modified files.
+- Ask for approval before exceeding the expected scope.
+- Do not introduce dependencies without approval.
+- Do not perform unrelated refactoring.
+- Stop and report unexpected architectural complexity.
+
+## 10. Communication
 
 Be concise and technically precise.
 
