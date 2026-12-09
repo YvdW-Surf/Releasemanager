@@ -16,7 +16,7 @@
 
   "customizations": {
     "vscode": {
-      "extensions": ["anthropic.claude-code"]
+      "extensions": ["anthropic.claude-code",  "dbaeumer.vscode-eslint"] 
     }
   }
 }
