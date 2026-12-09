@@ -75,6 +75,34 @@ unique per application; the version is free text typed by the user.
 | Other release fields | **Manual save**: `PUT /api/releases/:id` with the `updated_at` the edit started from. The API answers **409** if the release changed in the meantime |
 | Leaving the page with unsaved changes | Asks for confirmation |
 
+### Releases API (implemented, Phase 5)
+
+Endpoints as in the specification's API table, except the GitHub proxy (Phase 6). Request and
+response bodies are Zod schemas in `packages/shared/src/release-api.ts`; the API validates every
+body, parameter and query with `safeParse` (no type-provider dependency). Decisions:
+
+- `GET /api/releases`: `responsible=mine` is resolved by the API to the logged-in user, so a
+  bookmarked "mine" link works for everyone. `sort=date` (default): production date, earliest
+  first, releases without one last. `sort=status`: highest status rank first, releases without
+  status last. Ties: release number, then ID. Unknown query parameters are rejected (400).
+- The list returns keys (application, responsible `sub`, status environment); the SPA maps them
+  to labels with `GET /api/config` and `GET /api/users`.
+- `POST /api/releases` defaults: type `app`; both tags = release number; deployment steps =
+  the template of the type; responsible = the creator; checklist = `defaultEnvironments`.
+- `PUT /api/releases/:id` replaces all editable fields and must send `updatedAt`; a mismatch is
+  409. The new `updatedAt` is always later than the old one, even within one millisecond.
+- Responsible must be a user who has logged in before (or `null`); application and environment
+  keys must be configured (400). Duplicates per application are 409 with `field`.
+- Environment rows: `POST` adds a configured environment at the end (409 if already listed);
+  `PUT .../order` must contain every row ID of the release exactly once (400 otherwise).
+- `GET /api/public/releases`: only releases with a production date (Q1), earliest first; fields
+  `id`, `applicationLabel`, `productionDate`, `changes`. Rate-limited to 60 requests per minute
+  per IP (Q16).
+- `GET /api/users` returns `sub` and display name only, no e-mail addresses.
+- Deployment templates (`app-deployment-steps.md`, `infra-deployment-steps.md`) are read from the
+  configuration file's directory **at startup**; a missing file stops the API. Edits need a
+  restart; existing releases keep their copy.
+
 ### Configuration
 
 The API reads the YAML file (`CONFIG_PATH`), applies secret overrides from environment

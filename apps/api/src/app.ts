@@ -6,12 +6,19 @@ import { createOidcClient, type OidcClient } from "./auth/oidc.ts";
 import { registerAuth } from "./auth/plugin.ts";
 import type { AppConfig } from "./config/schema.ts";
 import type { DatabaseConnection } from "./db/client.ts";
+import { registerErrorHandler } from "./http/responses.ts";
 import { registerAuthRoutes } from "./routes/auth.ts";
+import { registerReferenceRoutes } from "./routes/config.ts";
 import { registerHealthRoutes } from "./routes/health.ts";
+import { registerReleaseRoutes } from "./routes/releases.ts";
+import { ReleaseService } from "./services/releases.ts";
+import type { DeploymentTemplates } from "./services/templates.ts";
 
 export interface AppDependencies {
   readonly config: AppConfig;
   readonly database: DatabaseConnection;
+  /** Deployment steps templates, read at startup (services/templates.ts). */
+  readonly templates: DeploymentTemplates;
   /** `true`: structured JSON logs (pino). `false`: silent, for tests. */
   readonly logger: boolean;
   /** Replaces the SURFconext client; used by tests. */
@@ -24,6 +31,7 @@ export interface AppDependencies {
 export async function buildApp({
   config,
   database,
+  templates,
   logger,
   oidc,
   now,
@@ -33,6 +41,7 @@ export async function buildApp({
     trustProxy: config.server.trustProxy,
   });
 
+  registerErrorHandler(app);
   await registerAuth(app, config.session, database);
 
   registerHealthRoutes(app, database);
@@ -44,6 +53,20 @@ export async function buildApp({
         ? (oidc ?? createOidcClient(config.auth.oidc))
         : undefined,
     ...(now === undefined ? {} : { now }),
+  });
+
+  const releases = new ReleaseService({
+    db: database.db,
+    config,
+    templates,
+    ...(now === undefined ? {} : { now }),
+  });
+  registerReleaseRoutes(app, releases);
+  registerReferenceRoutes(app, {
+    config,
+    db: database.db,
+    releases,
+    templates,
   });
 
   return app;

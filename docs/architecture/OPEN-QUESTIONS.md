@@ -53,6 +53,6 @@
 | ID | Question | Answer | Status |
 |---|---|---|---|
 | Q22 | Product name | **ReleaseCalendar**. Renaming the npm package and the `index.html` title are configuration changes for Phase 1. | Decided |
-| Q23 | Confluence content (deployment steps, infra template, rollback section, example releases) | — | Open (Phase 8) |
+| Q23 | Confluence content (deployment steps, infra template, rollback section, example releases) | — Placeholder templates in `config/` since Phase 5. | Open (Phase 8) |
 | Q24 | Test file location and export style | Tests next to the code (`*.test.ts(x)`); named exports. | Decided |
 | Q25 | Store the specification in the repository? | Yes: [`docs/requirements/RELEASECALENDAR-SPEC.md`](../requirements/RELEASECALENDAR-SPEC.md). | Decided |

@@ -5,7 +5,7 @@ import {
   IN_MEMORY,
   openDatabase,
 } from "../db/client.ts";
-import { testConfig } from "../test-support/config.ts";
+import { TEST_TEMPLATES, testConfig } from "../test-support/config.ts";
 
 const config = testConfig();
 
@@ -20,7 +20,12 @@ describe("GET /api/health", () => {
 
   it("returns 200 when the database answers", async () => {
     database = openDatabase(IN_MEMORY);
-    const app = await buildApp({ config, database, logger: false });
+    const app = await buildApp({
+      config,
+      database,
+      templates: TEST_TEMPLATES,
+      logger: false,
+    });
 
     const response = await app.inject({ method: "GET", url: "/api/health" });
 
@@ -30,7 +35,12 @@ describe("GET /api/health", () => {
 
   it("returns 503 when the database is unavailable", async () => {
     database = openDatabase(IN_MEMORY);
-    const app = await buildApp({ config, database, logger: false });
+    const app = await buildApp({
+      config,
+      database,
+      templates: TEST_TEMPLATES,
+      logger: false,
+    });
     database.close();
 
     const response = await app.inject({ method: "GET", url: "/api/health" });

@@ -42,3 +42,9 @@ export function testConfig(
 ): AppConfig {
   return parseConfig(TEST_CONFIG_YAML + extraYaml, "/tmp", env);
 }
+
+/** Deployment steps templates for tests. */
+export const TEST_TEMPLATES = {
+  app: "## App steps\n",
+  infra: "## Infra steps\n",
+} as const;

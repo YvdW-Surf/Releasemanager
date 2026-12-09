@@ -10,7 +10,12 @@ import {
   openDatabase,
 } from "../db/client.ts";
 import { sessions, users } from "../db/schema.ts";
-import { DEV_ENV, TEST_ENV, testConfig } from "../test-support/config.ts";
+import {
+  DEV_ENV,
+  TEST_ENV,
+  TEST_TEMPLATES,
+  testConfig,
+} from "../test-support/config.ts";
 import { FakeOidcProvider } from "../test-support/fake-oidc-provider.ts";
 
 /** Requests as they arrive through a TLS-terminating reverse proxy. */
@@ -39,6 +44,7 @@ async function setup(env: ConfigEnvironment, extraYaml = ""): Promise<TestApp> {
   const app = await buildApp({
     config,
     database,
+    templates: TEST_TEMPLATES,
     logger: false,
     ...(config.auth.mode === "oidc"
       ? { oidc: createOidcClient(config.auth.oidc, { fetch: provider.fetch }) }

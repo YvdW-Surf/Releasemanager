@@ -33,14 +33,15 @@ apps/
     vitest.config.ts    Longer test timeout (ADR-0004)
     drizzle/            Generated SQL migrations (do not edit by hand)
     src/
-      main.ts           Entry point: config, database, listen, shutdown
-      app.ts            buildApp(): Fastify instance with auth plugins and routes
+      main.ts           Entry point: config, templates, database, listen, shutdown
+      app.ts            buildApp(): Fastify instance with error handler, auth plugins and routes
       auth/             OIDC client, session store, session/CSRF/rate-limit plugins, access guard (ADR-0014)
       config/           YAML loading + Zod validation, secrets from the environment
       db/               Drizzle schema, openDatabase(), health check
-      routes/           HTTP handlers (health, auth)
-      services/         Business logic (users)
-      test-support/     Test fixtures: config, fake OIDC provider
+      http/             Request validation (Zod safeParse → 400), service errors → 400/404/409, generic 500
+      routes/           HTTP handlers (health, auth, releases, config/users/templates/public)
+      services/         Business logic (releases, users, deployment templates)
+      test-support/     Test fixtures: config, templates, logged-in app, fake OIDC provider
 packages/
   shared/               "@releasecalendar/shared": domain schemas and release status rules (ADR-0011)
     package.json        Depends on zod; exports src/index.ts (no build step); script test
@@ -49,9 +50,13 @@ packages/
       index.ts          Public exports
       schemas.ts        Zod schemas: ISO date, hex colour, environment config, environment row
       release-status.ts Status, progress, behind, complete, production date, overlap, today
+      release-api.ts    Request and response schemas of the releases API (used by API and SPA)
+      users.ts          Display name rule
       *.test.ts         Unit tests (node environment)
 config/
   config.example.yaml   Example API configuration, also used by npm run dev:api
+  app-deployment-steps.md    Deployment steps template for application releases (placeholder, Q23)
+  infra-deployment-steps.md  Deployment steps template for infrastructure releases (placeholder, Q23)
 data/                   Local SQLite database (git-ignored; created by the API)
 .devcontainer/          Reference development environment (see ADR-0008)
 .claude/                AI-assistant charter, rules, skills, docs and permissions (see ADR-0006)

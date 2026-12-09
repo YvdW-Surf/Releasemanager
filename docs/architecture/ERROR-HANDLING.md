@@ -15,10 +15,14 @@
 | Situation | Behaviour |
 |---|---|
 | Invalid configuration at startup | API refuses to start: prints every problem with its location and exits with code 1. Same for a missing `CONFIG_PATH` (implemented, Phase 3) |
-| Invalid request (body, params, query) | 400, from Zod validation |
+| Invalid request (body, params, query) | 400 `{ error: "bad_request", message }`, from Zod validation; also unknown fields and invalid IDs (implemented, Phase 5) |
+| Release or environment row not found | 404 `{ error: "not_found", message }` (implemented, Phase 5) |
+| Duplicate release number or version, environment already listed | 409 `{ error: "conflict", message, field }` (implemented, Phase 5) |
+| Unexpected error (for example a database error) | 500 `{ error: "internal", message: "Internal server error" }`; details only in the log. 4xx errors from Fastify and plugins (bad JSON, CSRF, rate limit) keep their own response (implemented, Phase 5) |
+| Body-less request (`DELETE`) sent with `Content-Type: application/json` | 400 from Fastify (empty JSON body): the SPA must not send that header without a body |
 | No valid session | 401 `{ error: "unauthorized" }`, also for unknown `/api` paths (implemented, Phase 4) |
 | Missing or invalid CSRF token | 403 from `@fastify/csrf-protection` (implemented, Phase 4) |
-| Release changed since the edit started | 409 on manual save |
+| Release changed since the edit started | 409 `{ error: "conflict", message }` on manual save (implemented, Phase 5) |
 | Too many requests (auth, GitHub proxy) | 429 from the rate limiter (auth: 20/minute per IP, implemented) |
 | GitHub unavailable, rate-limited, repo or tag not found, timeout | Explicit error to the SPA; must not crash the API |
 | GitHub tag is not a plain number | Behaviour open (Q27) |

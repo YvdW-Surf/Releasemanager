@@ -12,13 +12,13 @@
       "Bash(npm run verify)",
       "Bash(git status)",
       "Bash(git diff)",
-      "Bash(git log *)"
-    ],
-    "ask": [
+      "Bash(git log *)",
       "Bash(npm install *)",
       "Bash(npm uninstall *)",
       "Bash(npm update *)",
-      "Bash(npx *)",
+      "Bash(npx *)"
+    ],
+    "ask": [
       "Bash(git commit *)",
       "Bash(git push *)",
       "Bash(git checkout *)",
