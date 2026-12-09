@@ -1,56 +1,91 @@
 # Application Structure
 
-> Status: revised 2026-12-07.
+> Status: revised 2026-12-09.
 
 ## Current state (verified)
 
+Since Phase 1b, an npm workspaces repository ([ADR-0012](../adr/0012-npm-workspaces-monorepo.md)).
+
 ```
-index.html              Entry HTML; mounts /src/main.tsx into #root (title: "Hello World")
-src/
-  main.tsx              createRoot + <StrictMode> + <App />
-  App.tsx               Single static component (default export, no props)
-  index.css             Global stylesheet (element selectors)
-vite.config.ts          Vite config (React plugin, dev server settings, see ADR-0007)
-tsconfig.json           Solution file: "files": [] plus references to the two configs below
-tsconfig.app.json       Type-checks src/ (browser, DOM libs, vite/client types)
-tsconfig.node.json      Type-checks vite.config.ts (Node context)
-eslint.config.mjs       ESLint flat config (see ADR-0003)
-package.json            Scripts: dev, build, preview, lint, lint:fix, typecheck, test, verify
+package.json            Root "releasecalendar": workspaces ["apps/*"], shared tooling (TypeScript,
+                        ESLint), scripts that run across workspaces, ESLint plugin overrides
+package-lock.json       One lockfile for all workspaces
+tsconfig.json           Solution file: references apps/web
+eslint.config.mjs       ESLint flat config for the whole repository (see ADR-0003)
+.prettierignore         Files Prettier skips: lockfile, Markdown, .claude/ (see ADR-0003)
+apps/
+  web/                  "@releasecalendar/web": the React + Vite SPA
+    package.json        App dependencies; scripts dev, build, preview, test
+    index.html          Entry HTML; mounts /src/main.tsx into #root (title: "ReleaseCalendar")
+    vite.config.ts      Vite + Vitest config (React plugin, dev server, jsdom; see ADR-0004, ADR-0007)
+    tsconfig.json       Solution file: references the two configs below
+    tsconfig.app.json   Type-checks src/ (browser, DOM libs, vite/client types)
+    tsconfig.node.json  Type-checks vite.config.ts (Node context)
+    src/
+      main.tsx          createRoot + <StrictMode> + <App />
+      App.tsx           Single static component (named export, no props)
+      App.test.tsx      Smoke test
+      index.css         Global stylesheet (element selectors)
 .devcontainer/          Reference development environment (see ADR-0008)
 .claude/                AI-assistant charter, rules, skills, docs and permissions (see ADR-0006)
   hooks/                Empty directory, not tracked by git
-docs/                   Architecture documentation and ADRs
+docs/
+  architecture/         Architecture documentation
+  adr/                  Architecture Decision Records
+  requirements/         ReleaseCalendar requirements specification
 ```
 
-Observations:
+Root scripts: `typecheck`, `lint` and `format:check` (and `format`) run once for the whole repository; `test` and `build`
+run the script of every workspace that has one; `dev` and `preview` run the web workspace.
+A `dist/` folder may still exist at the repository root from builds before Phase 1b. It is
+git-ignored and no longer produced.
 
-- The source is not split into features, components, services, hooks or types yet.
-- Styling is global CSS, carried over from the template. No CSS modules or CSS-in-JS.
-  This has not been decided on purpose.
-- Components are functional; `App` uses a default export.
-- There are no test files.
-
-## Known issues (verified, documented only)
+### Known issues (verified, documented only)
 
 | Issue | Detail |
 |---|---|
-| Upper-case file names | `.claude/CLAUDE.MD` and `.claude/skills/integrate-library/SKILL.MD` use an upper-case extension. They are found today only because the workspace is a case-insensitive Windows (drvfs) mount. On a case-sensitive file system they may not be found by tools that expect `CLAUDE.md` / `SKILL.md` (assumption, not tested). |
-| `.vscode/setting.json` | Misnamed (VS Code reads `settings.json`), so it has no effect. It is also git-ignored, so it is not shared. |
-| `index.html` title | Still "Hello World" instead of the product name. |
+| Upper-case file names | `.claude/CLAUDE.MD` and `.claude/skills/integrate-library/SKILL.MD` use an upper-case extension. They are found today only because the workspace is a case-insensitive Windows (drvfs) mount. On a case-sensitive file system they may not be found (assumption, not tested). |
+| `.vscode/setting.json` | Misnamed (VS Code reads `settings.json`), so it has no effect. It is also git-ignored. |
 
-## Layering required by project rules (not implemented)
+## Target structure (decided, [ADR-0012](../adr/0012-npm-workspaces-monorepo.md))
 
-See [`.claude/rules/architecture.md`](../../.claude/rules/architecture.md): presentation
-components without API calls or business logic, dedicated services / API clients for
-external integrations, and centralized configuration.
+```
+apps/
+  web/                    React + Vite SPA (the current src/ moves here in Phase 1)
+    src/
+      routes/             Pages: public, overview, release detail, new release
+      components/         UI components (EnvironmentChecklist, ProgressBar, ...)
+      api/                Typed fetch client + TanStack Query hooks
+      theme/              Light/dark/auto mode
+  api/                    Fastify API
+    src/
+      routes/             HTTP handlers only
+      services/           Business logic (releases, GitHub, auth)
+      db/                 Drizzle schema, migrations, seed
+      config/             YAML loading + Zod validation
+packages/
+  shared/                 Zod schemas, shared types, release status logic (pure functions)
+config/
+  config.example.yaml
+  app-deployment-steps.md
+  infra-deployment-steps.md
+Dockerfile
+docker-compose.yml
+```
 
-## Open decisions
+Layer rules:
 
-These should be recorded as ADRs once made:
+| Layer | May contain | Must not contain |
+|---|---|---|
+| `apps/web/src/components`, `routes` | Rendering, UI state | `fetch` calls, business rules |
+| `apps/web/src/api` | Typed HTTP calls, query hooks, response parsing | Rendering |
+| `apps/api/src/routes` | Request parsing, calling services, HTTP status codes | Business rules, database access |
+| `apps/api/src/services` | Business logic | HTTP details |
+| `apps/api/src/db` | Drizzle schema and queries | Business rules |
+| `packages/shared` | Schemas, types, pure functions | Browser-only or Node-only APIs |
 
-- Folder strategy: feature-based (`src/features/<feature>/…`) or layer-based
-  (`src/components`, `src/services`, …).
-- Named or default exports.
-- Test file location (`*.test.tsx` next to the code, or a separate `tests/` folder).
-- Styling approach (global CSS, CSS modules, other).
-- Location of centralized configuration.
+Conventions (decided, Q24):
+
+- Tests next to the code they test: `*.test.ts` / `*.test.tsx`.
+- Named exports only; no default exports.
+- Styling: CSS modules per component ([ADR-0015](../adr/0015-css-modules-and-custom-properties.md)).

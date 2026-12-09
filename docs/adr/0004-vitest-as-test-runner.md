@@ -1,25 +1,38 @@
-# ADR-0004: Vitest as test runner
+# ADR-0004: Vitest with React Testing Library and jsdom
 
-- **Status:** Proposed (incomplete)
-- **Date:** 2026-12-07
+- **Status:** Accepted (2026-12-09, Phase 1a)
+- **Date:** 2026-12-07, revised 2026-12-09
 
 ## Context
 
-`package.json` defines `"test": "vitest run"`, and `npm run verify` includes the
-test step. Vitest integrates with the existing Vite configuration.
+`npm run verify` and the Claude Code Stop hook ran `vitest run`, but Vitest was not
+installed, so both always failed. The ReleaseCalendar specification requires Vitest, with
+React Testing Library for components and Fastify `inject()` for API routes.
 
-## Current state
+## Decision
 
-Vitest is **not** declared in `package.json`, not in `package-lock.json` and not
-installed. `npm run test`, and therefore `npm run verify` and the Claude Code Stop hook,
-fail until this is resolved.
+Dev dependencies (evaluated 2026-12-09: all MIT, official repositories, published within
+the last four months, no install scripts of their own):
 
-## Decision (to be confirmed)
+| Package | Version | Purpose |
+|---|---|---|
+| `vitest` | ^5.1.2 | Test runner; reuses the Vite configuration |
+| `@testing-library/react` | ^16.3.3 | Component tests |
+| `@testing-library/dom` | ^10.4.2 | Required peer of `@testing-library/react` |
+| `jsdom` | ^31.0.1 | Browser-like test environment |
 
-Use Vitest as the unit test runner.
+- Test configuration lives in `apps/web/vite.config.ts` (`defineConfig` from `vitest/config`),
+  with `test.environment: 'jsdom'`.
+- Test files sit next to the code: `*.test.ts(x)` (Q24).
+- Test functions are imported explicitly from `vitest` (no globals).
 
-## Open questions
+## Consequences
 
-- Approve installing `vitest` as a dev dependency.
-- Component testing approach (for example Testing Library) and test environment (for example jsdom).
-- Test file location (see APPLICATION-STRUCTURE.md).
+- `npm run test`, `npm run verify` and the Stop hook pass.
+- `apps/web/src/App.test.tsx` is a smoke test that proves the setup works. It is replaced by real
+  tests as features arrive.
+- Without Vitest globals, React Testing Library does not clean up automatically between
+  tests. Add a setup file with `afterEach(cleanup)` when the first file with more than
+  one rendering test is written.
+- Non-component tests (for example `packages/shared` in Phase 2) should use the `node`
+  environment, not jsdom. The jsdom environment takes most of the ~16-second test run today.

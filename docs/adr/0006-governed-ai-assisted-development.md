@@ -30,7 +30,7 @@ its output must meet the same quality gates as human changes.
 - The Read deny rules do not apply to Bash. A command such as `cat .env` is not blocked
   by configuration; only the instruction in [`security.md`](../../.claude/rules/security.md)
   prevents it.
-- The Stop hook fails while [ADR-0004](0004-vitest-as-test-runner.md) is unresolved.
+- The Stop hook passes since Vitest was installed ([ADR-0004](0004-vitest-as-test-runner.md)).
 - `.claude/CLAUDE.MD` and `.claude/skills/integrate-library/SKILL.MD` use an upper-case
   extension. They are found today because the workspace is a case-insensitive Windows mount.
   On a case-sensitive file system they may not load (assumption, not tested).

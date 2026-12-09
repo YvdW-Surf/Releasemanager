@@ -1,6 +1,6 @@
 # ADR-0001: Client-side SPA with React and Vite
 
-- **Status:** Accepted (documents an existing decision)
+- **Status:** Superseded by [ADR-0009](0009-backend-for-frontend-with-fastify.md) on 2026-12-09
 - **Date:** 2026-12-07
 
 ## Context

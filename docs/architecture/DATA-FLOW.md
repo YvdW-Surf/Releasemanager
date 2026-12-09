@@ -1,30 +1,98 @@
 # Data Flow
 
-> Status: **stub**, revised 2026-12-07. To be completed when the first integration is designed.
+> Status: revised 2026-12-09.
 
 ## Current state (verified)
 
 The application has no data flow: no state, context, stores, data fetching,
 routing or use of environment variables (`import.meta.env`).
 
-## Required by project rules (not implemented)
+## Target architecture (decided)
 
-[`.claude/rules/architecture.md`](../../.claude/rules/architecture.md),
-[`typescript.md`](../../.claude/rules/typescript.md) and
-[`github-integrations.md`](../../.claude/rules/github-integrations.md) together describe
-this pipeline for external data:
+### Request path
 
 ```
-External API ──▶ API client / service ──▶ runtime validation ──▶ mapping to domain model ──▶ UI
-                  (isolated, typed)          (untrusted input)      (internal types)
+React component
+   │  uses
+   ▼
+TanStack Query hook ──▶ typed fetch client ──▶ /api/... (same origin, session cookie, CSRF token)
+(apps/web/src/api)       parses responses                    │
+                         with shared Zod schemas             ▼
+                                                  Fastify route handler
+                                                  validates body/params/query with shared Zod schemas
+                                                             │
+                                                             ▼
+                                                  Service (business logic,
+                                                  status rules from packages/shared)
+                                                             │
+                                                             ▼
+                                                  Drizzle ──▶ SQLite
 ```
+
+([ADR-0009](../adr/0009-backend-for-frontend-with-fastify.md),
+[ADR-0011](../adr/0011-shared-zod-schemas-and-domain-logic.md),
+[ADR-0013](../adr/0013-react-router-and-tanstack-query.md))
+
+### State ownership
+
+| State | Owner |
+|---|---|
+| Releases, users, configuration, GitHub data | API (database or config); cached in the SPA by TanStack Query |
+| Login state | API session; the SPA asks `GET /api/auth/me` on startup |
+| Overview filters and sort order | URL query string |
+| Theme choice | `localStorage` |
+| Unsaved form input | Component state, until a manual save |
+
+### Calculated values
+
+Status, progress, "behind", "complete" and overlap are **computed on read** by pure
+functions in `packages/shared`, because they depend on today's date and on the environment
+rows ([ADR-0010](../adr/0010-sqlite-with-drizzle-orm.md)). `GET /api/releases` returns
+them with each release.
+
+### Release status rules (decided)
+
+"Production environments" are the environments with `production: true` in config; no
+environment keys are hard-coded (Q2). Today is the current date in **Europe/Amsterdam** (Q7).
+
+| Value | Rule | Source |
+|---|---|---|
+| Status | The checked environment with the highest `rank`. Environments without a rank (for example `loadbalancer 50/50`) never determine the status | Q4 |
+| Progress | Checked environments / all environments in the release's list. With no environments: **"n/a"** | Spec, Q6 |
+| Behind | An environment is not checked and its planned date is **before** today | Q7 |
+| Complete (`done`) | Every production environment is checked. Computed, not stored | Q3 |
+| Production date | The **latest** planned date of the production environments, only if **every** production environment has a planned date; otherwise none | Q1 |
+| Overlap | Two releases (any applications) have a production-environment planned date on the same day | Q8 |
+
+Release number and version (Q9): the release number is read from the GitHub tag and is
+unique per application; the version is free text typed by the user.
+
+### Saving
+
+| Edit | How it is saved |
+|---|---|
+| Environment checkbox, planned date, order | **Auto-save**: `PATCH` or `PUT .../order`, with an optimistic update that is rolled back on error. Does **not** change `releases.updated_at` (Q10) |
+| Other release fields | **Manual save**: `PUT /api/releases/:id` with the `updated_at` the edit started from. The API answers **409** if the release changed in the meantime |
+| Leaving the page with unsaved changes | Asks for confirmation |
+
+### Configuration
+
+The API reads the YAML file (`CONFIG_PATH`), applies secret overrides from environment
+variables, and validates it with Zod at startup. Startup validation also checks that every
+key in the default environment list exists among the configured environments (Q5) and that
+colours are hex values (Q17); `rank` is optional (Q4). The SPA gets only non-secret parts from
+`GET /api/config`.
+
+### Data model
+
+Tables: `releases`, `release_environments`, `users`, `sessions`. The column definitions
+are in the [requirements specification](../requirements/RELEASECALENDAR-SPEC.md#data-model),
+with this change: the `done` column is dropped, because "complete" is computed (Q3).
+The schema will be defined in Drizzle in Phase 3.
 
 ## Open decisions
 
-| Decision | Notes |
-|---|---|
-| State management approach | React built-ins or a library (a new library needs approval) |
-| Server-state / data-fetching approach | Plain `fetch` in a service, or a data-fetching library |
-| Runtime validation | Hand-written type guards or a schema library |
-| Caching strategy | Relevant because of GitHub rate limits (see [INTEGRATION-ARCHITECTURE.md](INTEGRATION-ARCHITECTURE.md)) |
-| Routing | Not needed yet; changing routing architecture needs approval |
+- Q26: unique index on (`application`, `release_nr`), (`application`, `version`), or both.
+- Q27: GitHub tags that are not plain numbers.
+
+See [OPEN-QUESTIONS.md](OPEN-QUESTIONS.md).

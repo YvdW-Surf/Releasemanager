@@ -1,59 +1,83 @@
 # System Overview
 
-> Status: revised 2026-12-07. Sections are marked **Current state (verified)**,
-> **Developer-provided** (stated by the developer, not verifiable in code) or
-> **Open decisions**. Nothing under "Open decisions" is implemented.
+> Status: revised 2026-12-09. Sections are marked **Current state (verified)**,
+> **Target architecture (decided)** or **Developer-provided**. Nothing under
+> "Target architecture" is implemented yet.
 
 ## Purpose (developer-provided)
 
-Release Manager is a proof of concept (README: "Releasemanager POC"). Its intended
-purpose is to read version numbers of selected open-source projects from their
-GitHub repositories.
+ReleaseCalendar replaces the release calendar currently maintained in Confluence. It gives
+one view of software releases across applications and environments, with status tracking,
+progress monitoring and support for the deployment workflow.
 
-A later version may trigger GitHub Actions on behalf of an authenticated user.
-That is future scope and not designed.
+Source: [ReleaseCalendar requirements specification](../requirements/RELEASECALENDAR-SPEC.md),
+provided 2026-12-09. Clarifications that take precedence: [OPEN-QUESTIONS.md](OPEN-QUESTIONS.md).
 
-The source code does not yet reflect this purpose: it renders a static "Hello World" page.
+The product name is **ReleaseCalendar** (Q22). The npm packages are `releasecalendar` (root) and
+`@releasecalendar/web`; the git repository itself is still called `release manager`.
 
 ## Current state (verified)
 
 | Aspect | Value |
 |---|---|
-| Application type | Client-side Single Page Application. No SSR, no backend in this repository |
+| Application | Static "Hello World" page (title "ReleaseCalendar"). No features, integrations or data access |
+| Repository layout | npm workspaces; the SPA is `apps/web` ([ADR-0012](../adr/0012-npm-workspaces-monorepo.md)) |
+| Type | Client-side SPA only; no backend yet |
 | UI | React and react-dom (declared `^19.2.0`, installed 19.3.1) |
 | Build / dev server | Vite (installed 7.3.8) with `@vitejs/plugin-react` |
-| Language | TypeScript (installed 5.9.3), strict mode, project references |
-| Static analysis | ESLint (installed 10.16.0), flat config: typescript-eslint, react, react-hooks, jsx-a11y |
-| Tests | `vitest run` script defined, but Vitest is **not installed** (see [ADR-0004](../adr/0004-vitest-as-test-runner.md)) |
-| Package manager | npm, `package-lock.json` (lockfile v3) |
-| Development environment | Dev container, `node:26-trixie-slim` (see [ADR-0008](../adr/0008-dev-container-as-reference-environment.md)) |
+| Language | TypeScript (installed 5.9.3), strict, project references |
+| Static analysis | ESLint (installed 10.16.0), flat config |
+| Tests | Vitest 5 with React Testing Library and jsdom; one smoke test ([ADR-0004](../adr/0004-vitest-as-test-runner.md)) |
+| Package manager | npm with lockfile |
+| Development environment | Dev container, Node 26 ([ADR-0008](../adr/0008-dev-container-as-reference-environment.md)) |
 | CI | None |
-| Functionality | Static "Hello World" page. No features, integrations or data access |
 
-## Context
+## Target architecture (decided)
 
 ```
- ┌──────────┐        ┌────────────────────────┐        ┌──────────────────────┐
- │  User    │ ─────▶ │ Release Manager (SPA)  │ ─ ─ ─▶ │ GitHub (public repos)│
- │ (browser)│        │ static files           │ planned│ read-only            │
- └──────────┘        └────────────────────────┘        └──────────────────────┘
+            ┌───────────────────────── one container, one origin ─────────────────────────┐
+ ┌──────┐   │ ┌──────────────┐  /api (JSON, session cookie)  ┌──────────────┐   ┌─────────┐ │
+ │ User │──▶│ │ SPA (React,  │ ─────────────────────────────▶│ API (Fastify)│──▶│ SQLite  │ │
+ │      │   │ │ Vite build)  │                               │ BFF          │   │ /data   │ │
+ └──────┘   │ └──────────────┘                               └──────┬───────┘   └─────────┘ │
+            └───────────────────────────────────────────────────────┼─────────────────────────┘
+                                        OIDC (login) ┌──────────────┴────────┐ REST (releases)
+                                                     ▼                       ▼
+                                              ┌────────────┐          ┌──────────┐
+                                              │ SURFconext │          │  GitHub  │
+                                              └────────────┘          └──────────┘
 ```
 
-The dashed arrow is planned and not implemented. See [INTEGRATION-ARCHITECTURE.md](INTEGRATION-ARCHITECTURE.md).
+| Area | Decision | ADR |
+|---|---|---|
+| Frontend | React + Vite SPA, React Router, TanStack Query | [0013](../adr/0013-react-router-and-tanstack-query.md) |
+| Backend | Node.js + TypeScript, Fastify, backend-for-frontend | [0009](../adr/0009-backend-for-frontend-with-fastify.md) |
+| Database | SQLite on a volume, Drizzle ORM | [0010](../adr/0010-sqlite-with-drizzle-orm.md) |
+| Validation and domain logic | Shared Zod schemas and pure status functions | [0011](../adr/0011-shared-zod-schemas-and-domain-logic.md) |
+| Repository layout | npm workspaces: `apps/web`, `apps/api`, `packages/shared` | [0012](../adr/0012-npm-workspaces-monorepo.md) |
+| Authentication | SURFconext OIDC run by the API; server-side sessions | [0014](../adr/0014-oidc-authentication-with-server-side-sessions.md) |
+| Styling | CSS modules and custom properties; light/dark/auto | [0015](../adr/0015-css-modules-and-custom-properties.md) |
+| Deployment and CI | Single Docker container; GitHub Actions | [0016](../adr/0016-single-container-deployment-and-ci.md) |
+
+Main capabilities: a public list of production dates; an authenticated overview with
+status, progress, "behind" and overlap warnings, and filters; create and edit releases,
+pre-filled from GitHub releases; a per-environment checklist with auto-save and drag-and-drop
+ordering; deployment steps and rollback information in markdown.
+
+Constraints: one API instance (SQLite); all authenticated users have full access (no roles);
+production runs behind a reverse proxy that terminates TLS (Q18, to confirm in Phase 4).
 
 ## Out of scope (developer-provided)
 
-- **Ticketing system.** The branch name refers to a ticketing system. This is a separate,
-  self-hosted system that has not been selected yet. It will connect to GitHub on its own
-  and sync with tickets there. It is not part of this application and has no
-  integration with it.
-- **Triggering GitHub Actions / user authentication.** Future version, not designed.
+- **Ticketing system.** A separate, self-hosted system (not selected yet) that connects to
+  GitHub on its own. No integration with this application.
+- Horizontal scaling and role-based access control.
 
-## Open decisions
+## Delivery
 
-- Target users and usage volume.
-- Hosting / deployment target (static hosting, or hosting with a server component).
-- Whether the POC is expected to become a production application.
+The work is split into phases 0–9 (approved 2026-12-09). Phase 0 is this documentation.
+Remaining open questions (Q19–Q21 restore, Q23, Q26, Q27) are tied to later phases:
+see [OPEN-QUESTIONS.md](OPEN-QUESTIONS.md).
 
 ## Related documents
 
@@ -63,5 +87,7 @@ The dashed arrow is planned and not implemented. See [INTEGRATION-ARCHITECTURE.m
 - [INTEGRATION-ARCHITECTURE.md](INTEGRATION-ARCHITECTURE.md)
 - [SECURITY-ARCHITECTURE.md](SECURITY-ARCHITECTURE.md)
 - [ERROR-HANDLING.md](ERROR-HANDLING.md)
+- [OPEN-QUESTIONS.md](OPEN-QUESTIONS.md)
+- Requirements: [../requirements/RELEASECALENDAR-SPEC.md](../requirements/RELEASECALENDAR-SPEC.md)
 - Architecture Decision Records: [../adr/](../adr/)
 - Rules for AI-assisted development: [../../.claude/CLAUDE.MD](../../.claude/CLAUDE.MD), [../../.claude/rules/](../../.claude/rules/)

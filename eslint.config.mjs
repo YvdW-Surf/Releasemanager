@@ -1,4 +1,3 @@
-
 import { defineConfig } from "eslint/config";
 import js from "@eslint/js";
 import globals from "globals";
@@ -13,18 +12,35 @@ export default defineConfig([
   // Ignore generated files and dependencies
   {
     ignores: [
-      "node_modules/**",
-      "dist/**",
-      "coverage/**",
-      "*.tsbuildinfo",
+      // "**/" so the patterns also match inside workspaces (apps/*).
+      "**/node_modules/**",
+      "**/dist/**",
+      "**/coverage/**",
+      "**/*.tsbuildinfo",
     ],
   },
 
   // Standard JavaScript rules
   js.configs.recommended,
 
-  // TypeScript rules
-  ...tseslint.configs.recommended,
+  // TypeScript rules: strict and type-aware (ADR-0003).
+  ...tseslint.configs.strictTypeChecked,
+  {
+    languageOptions: {
+      parserOptions: {
+        // Finds the tsconfig of each file, so type-aware rules know its types.
+        projectService: true,
+        tsconfigRootDir: import.meta.dirname,
+      },
+    },
+  },
+
+  // Plain JavaScript files (such as this config) are in no tsconfig, so they
+  // cannot be linted with type information.
+  {
+    files: ["**/*.{js,mjs,cjs}"],
+    ...tseslint.configs.disableTypeChecked,
+  },
 
   // Browser globals
   {
@@ -77,10 +93,7 @@ export default defineConfig([
 
   // Node.js globals for project configuration files
   {
-    files: [
-      "*.config.{js,mjs,cjs,ts}",
-      "scripts/**/*.{js,mjs,cjs,ts}",
-    ],
+    files: ["**/*.config.{js,mjs,cjs,ts}", "**/scripts/**/*.{js,mjs,cjs,ts}"],
     languageOptions: {
       globals: globals.node,
     },
@@ -97,8 +110,8 @@ export default defineConfig([
           allow: ["warn", "error"],
         },
       ],
-      "eqeqeq": ["error", "always"],
-      "curly": ["error", "all"],
+      eqeqeq: ["error", "always"],
+      curly: ["error", "all"],
 
       "@typescript-eslint/no-unused-vars": [
         "error",

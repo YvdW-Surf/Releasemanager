@@ -1,0 +1,57 @@
+# Open Questions and Clarifications
+
+> Status: revised 2026-12-09. Questions from reviewing the
+> [ReleaseCalendar requirements specification](../requirements/RELEASECALENDAR-SPEC.md) against
+> the repository. ADRs and documents refer to them by ID.
+> **Where an answer here differs from the specification, the answer wins.**
+>
+> Status values: **Decided** (developer answer) · **Interpretation** (developer answer as
+> understood by the assistant; confirm in the named phase) · **Deferred** (decided later,
+> in the named phase) · **Open**.
+
+## Domain rules (Phase 2)
+
+| ID | Question | Answer | Status |
+|---|---|---|---|
+| Q1 | Which date is "the" production date? | prodblauw and prodrood are the two production environments (staggered releases). The production date is the **later** of the planned dates of the production environments. If not every production environment has a planned date, the release has **no** production date (not in the public view). | Decided |
+| Q2 | Hard-coded prodblauw/prodrood, or the `production` flag in config? | Use the `production` flag; no environment keys are hard-coded. | Decided |
+| Q3 | Is `done` set manually or the same as "Complete"? | The same as "Complete", so it is **computed, not stored**: the `done` column is dropped. | Decided |
+| Q4 | Rank of `loadbalancer 50/50`? | It is not a status, so it has no rank. Environments without a rank never determine the status. They still count in progress (checked / total, as in the specification). | Decided |
+| Q5 | Default environment list: hard-coded or configured? | In the YAML config. All keys must exist in the configured environments (checked at startup). | Decided |
+| Q6 | Progress when a release has no environments? | Show **"n/a"** instead of a progress bar. | Decided |
+| Q7 | "Behind": time zone, and is today already behind? | Europe/Amsterdam. Behind only when the planned date is **before** today. | Decided |
+| Q8 | Which releases trigger an overlap warning? | **Any two releases**, of any application, with a production-environment planned date on the same day. | Decided |
+| Q9 | How do release number, version and tags relate to GitHub? | The **release number is read from the GitHub tag** and is **unique per application**. The **version is free text typed by the user**. | Decided |
+| Q10 | Do auto-saves update `releases.updated_at`? | No. | Decided |
+| Q26 | Q9 follow-up: the specification has a unique index on (`application`, `version`). Replace it with (`application`, `release_nr`), or keep both? | — | Open (Phase 3) |
+| Q27 | Q9 follow-up: what happens with a GitHub tag that is not a plain number (for example `v1.2.0`)? Skip it, strip a prefix, or let the user type the number? | — | Open (Phase 6) |
+
+## Integrations and configuration
+
+| ID | Question | Answer | Status |
+|---|---|---|---|
+| Q11 | GitHub web URLs or `owner/repo` in config? | `owner/repo`. | Decided |
+| Q12 | Naming rule for `GITHUB_TOKEN_<APP>`? | Application key in upper case, with every non-alphanumeric character replaced by `_` (`OpenConext-myconext` → `GITHUB_TOKEN_OPENCONEXT_MYCONEXT`). | Decided |
+| Q13 | SURFconext: client registered, claims released, `localhost` redirects allowed? | Yes to all (stated by the developer). | Decided |
+| Q14 | Is anything from the "PHP/MariaDB specification" still needed? | No. | Decided |
+| Q19 | SQLite driver: `better-sqlite3` or `node:sqlite`? | Decide during dependency evaluation. | Deferred (Phase 3) |
+| Q20 | Session store for `@fastify/session`? | Decide during dependency evaluation. | Deferred (Phase 4) |
+| Q21 | Backup trigger and restore procedure? | Daily backup triggered by **host cron**. Restore procedure not defined yet. | Decided (trigger); Open (restore, Phase 8) |
+
+## Security
+
+| ID | Question | Answer | Status |
+|---|---|---|---|
+| Q15 | When is the dev mock login allowed? | Only when `NODE_ENV=development` **and** `AUTH_MODE=dev`. | Decided |
+| Q16 | Public endpoint exposure and rate limiting | Public exposure is intended; the endpoint is rate-limited. | Decided |
+| Q17 | Environment colours from config | Validated as hex colours in the config schema. | Decided |
+| Q18 | Hosting: TLS, reverse proxy, `Secure` cookies in development | Answer: "yes". Understood as: production runs behind a reverse proxy that terminates TLS (Fastify `trustProxy` on, `Secure` cookies), and local development over plain-HTTP `localhost` must still work. | Interpretation (confirm in Phase 4) |
+
+## Project
+
+| ID | Question | Answer | Status |
+|---|---|---|---|
+| Q22 | Product name | **ReleaseCalendar**. Renaming the npm package and the `index.html` title are configuration changes for Phase 1. | Decided |
+| Q23 | Confluence content (deployment steps, infra template, rollback section, example releases) | — | Open (Phase 8) |
+| Q24 | Test file location and export style | Tests next to the code (`*.test.ts(x)`); named exports. | Decided |
+| Q25 | Store the specification in the repository? | Yes: [`docs/requirements/RELEASECALENDAR-SPEC.md`](../requirements/RELEASECALENDAR-SPEC.md). | Decided |

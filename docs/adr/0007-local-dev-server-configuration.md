@@ -10,7 +10,7 @@ Native file-change events are unreliable on such mounts.
 
 ## Decision
 
-In `vite.config.ts`:
+In `apps/web/vite.config.ts` (moved from the root in Phase 1b):
 
 - `server.host: '127.0.0.1'`: the dev server listens only on the loopback interface.
 - `server.watch.usePolling: true`: file changes are detected by polling.

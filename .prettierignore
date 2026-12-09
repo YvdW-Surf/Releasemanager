@@ -1,0 +1,11 @@
+# Prettier also skips everything in .gitignore (node_modules, dist, ...).
+
+# Written by npm.
+package-lock.json
+
+# Markdown (docs, AI rules) is not formatted: Prettier would realign every table.
+*.md
+*.MD
+
+# AI-assistant configuration and rules change only on purpose.
+.claude/
