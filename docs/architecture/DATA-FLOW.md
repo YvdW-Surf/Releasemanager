@@ -60,8 +60,8 @@ environment keys are hard-coded (Q2). Today is the current date in **Europe/Amst
 | Status | The checked environment with the highest `rank`. Environments without a rank (for example `loadbalancer 50/50`) never determine the status | Q4 |
 | Progress | Checked environments / all environments in the release's list. With no environments: **"n/a"** | Spec, Q6 |
 | Behind | An environment is not checked and its planned date is **before** today | Q7 |
-| Complete (`done`) | Every production environment is checked. Computed, not stored | Q3 |
-| Production date | The **latest** planned date of the production environments, only if **every** production environment has a planned date; otherwise none | Q1 |
+| Complete (`done`) | The release has at least one production row, and every production row in **its own list** is checked. Computed, not stored | Q3, Q28 |
+| Production date | The **latest** planned date of the production rows in the release's **own list**, only if **every** one of them has a planned date; otherwise none (also none without production rows) | Q1, Q28 |
 | Overlap | Two releases (any applications) have a production-environment planned date on the same day | Q8 |
 
 Release number and version (Q9): the release number is read from the GitHub tag and is
@@ -87,12 +87,12 @@ colours are hex values (Q17); `rank` is optional (Q4). The SPA gets only non-sec
 
 Tables: `releases`, `release_environments`, `users`, `sessions`. The column definitions
 are in the [requirements specification](../requirements/RELEASECALENDAR-SPEC.md#data-model),
-with this change: the `done` column is dropped, because "complete" is computed (Q3).
-The schema will be defined in Drizzle in Phase 3.
+with these changes: the `done` column is dropped, because "complete" is computed (Q3), and both
+(`application`, `release_nr`) and (`application`, `version`) are unique (Q26). The Drizzle
+schema is `apps/api/src/db/schema.ts` (Phase 3).
 
 ## Open decisions
 
-- Q26: unique index on (`application`, `release_nr`), (`application`, `version`), or both.
 - Q27: GitHub tags that are not plain numbers.
 
 See [OPEN-QUESTIONS.md](OPEN-QUESTIONS.md).

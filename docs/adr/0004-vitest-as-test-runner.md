@@ -36,3 +36,6 @@ the last four months, no install scripts of their own):
   one rendering test is written.
 - Non-component tests (for example `packages/shared` in Phase 2) should use the `node`
   environment, not jsdom. The jsdom environment takes most of the ~16-second test run today.
+- `apps/api/vitest.config.ts` raises the test timeout to 30 s. Reason: on the dev container's
+  Windows mount, the first test that touches Fastify spends ~5 s loading modules (profiled:
+  file `stat` calls), over Vitest's 5 s default. The code itself answers in milliseconds.

@@ -4,10 +4,12 @@
   "version": "0.0.0",
   "type": "module",
   "workspaces": [
-    "apps/*"
+    "apps/*",
+    "packages/*"
   ],
   "scripts": {
     "dev": "npm run dev -w @releasecalendar/web",
+    "dev:api": "npm run dev -w @releasecalendar/api",
     "build": "npm run build --workspaces --if-present",
     "preview": "npm run preview -w @releasecalendar/web",
     "lint": "eslint .",

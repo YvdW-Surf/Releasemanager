@@ -14,16 +14,17 @@
 
 | Situation | Behaviour |
 |---|---|
-| Invalid configuration at startup | API refuses to start, with a clear error |
+| Invalid configuration at startup | API refuses to start: prints every problem with its location and exits with code 1. Same for a missing `CONFIG_PATH` (implemented, Phase 3) |
 | Invalid request (body, params, query) | 400, from Zod validation |
-| No valid session | 401 |
-| Missing or invalid CSRF token | Rejected (status code set by the CSRF plugin) |
+| No valid session | 401 `{ error: "unauthorized" }`, also for unknown `/api` paths (implemented, Phase 4) |
+| Missing or invalid CSRF token | 403 from `@fastify/csrf-protection` (implemented, Phase 4) |
 | Release changed since the edit started | 409 on manual save |
-| Too many requests (auth, GitHub proxy) | 429 from the rate limiter |
+| Too many requests (auth, GitHub proxy) | 429 from the rate limiter (auth: 20/minute per IP, implemented) |
 | GitHub unavailable, rate-limited, repo or tag not found, timeout | Explicit error to the SPA; must not crash the API |
 | GitHub tag is not a plain number | Behaviour open (Q27) |
-| OIDC callback fails (`state`, token validation) | Login is refused; no session is created |
-| Database file unreadable | `GET /api/health` reports unhealthy |
+| OIDC callback fails (`state`, token validation, no login in progress) | Login is refused, a warning is logged, the browser is redirected to `/?login=failed` (implemented, Phase 4) |
+| `AUTH_MODE=dev` without `NODE_ENV=development`, missing or short session secret, missing OIDC client secret | API refuses to start (exit code 1) |
+| Database unavailable | `GET /api/health` returns 503 `{ status: "error", reason: "database unavailable" }` (implemented, Phase 3) |
 | Logging | Structured JSON (pino); secrets and tokens are never logged |
 
 ### SPA

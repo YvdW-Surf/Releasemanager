@@ -7,12 +7,12 @@
 Since Phase 1b, an npm workspaces repository ([ADR-0012](../adr/0012-npm-workspaces-monorepo.md)).
 
 ```
-package.json            Root "releasecalendar": workspaces ["apps/*"], shared tooling (TypeScript,
+package.json            Root "releasecalendar": workspaces ["apps/*", "packages/*"], shared tooling (TypeScript,
                         ESLint), scripts that run across workspaces, ESLint plugin overrides
 package-lock.json       One lockfile for all workspaces
-tsconfig.json           Solution file: references apps/web
+tsconfig.json           Solution file: references apps/web, apps/api and packages/shared
 eslint.config.mjs       ESLint flat config for the whole repository (see ADR-0003)
-.prettierignore         Files Prettier skips: lockfile, Markdown, .claude/ (see ADR-0003)
+.prettierignore         Files Prettier skips: lockfile, Markdown, .claude/, generated migrations (see ADR-0003)
 apps/
   web/                  "@releasecalendar/web": the React + Vite SPA
     package.json        App dependencies; scripts dev, build, preview, test
@@ -26,6 +26,33 @@ apps/
       App.tsx           Single static component (named export, no props)
       App.test.tsx      Smoke test
       index.css         Global stylesheet (element selectors)
+  api/                  "@releasecalendar/api": the Fastify API (ADR-0009)
+    package.json        Dependencies; scripts dev, start, test, db:generate
+    tsconfig.json       Node 26 ESM (nodenext), Node types
+    drizzle.config.ts   drizzle-kit settings (migration generation only)
+    vitest.config.ts    Longer test timeout (ADR-0004)
+    drizzle/            Generated SQL migrations (do not edit by hand)
+    src/
+      main.ts           Entry point: config, database, listen, shutdown
+      app.ts            buildApp(): Fastify instance with auth plugins and routes
+      auth/             OIDC client, session store, session/CSRF/rate-limit plugins, access guard (ADR-0014)
+      config/           YAML loading + Zod validation, secrets from the environment
+      db/               Drizzle schema, openDatabase(), health check
+      routes/           HTTP handlers (health, auth)
+      services/         Business logic (users)
+      test-support/     Test fixtures: config, fake OIDC provider
+packages/
+  shared/               "@releasecalendar/shared": domain schemas and release status rules (ADR-0011)
+    package.json        Depends on zod; exports src/index.ts (no build step); script test
+    tsconfig.json       ES2022 only: no DOM and no Node types
+    src/
+      index.ts          Public exports
+      schemas.ts        Zod schemas: ISO date, hex colour, environment config, environment row
+      release-status.ts Status, progress, behind, complete, production date, overlap, today
+      *.test.ts         Unit tests (node environment)
+config/
+  config.example.yaml   Example API configuration, also used by npm run dev:api
+data/                   Local SQLite database (git-ignored; created by the API)
 .devcontainer/          Reference development environment (see ADR-0008)
 .claude/                AI-assistant charter, rules, skills, docs and permissions (see ADR-0006)
   hooks/                Empty directory, not tracked by git
@@ -36,7 +63,8 @@ docs/
 ```
 
 Root scripts: `typecheck`, `lint` and `format:check` (and `format`) run once for the whole repository; `test` and `build`
-run the script of every workspace that has one; `dev` and `preview` run the web workspace.
+run the script of every workspace that has one; `dev` and `preview` run the web workspace;
+`dev:api` runs the API with `config/config.example.yaml`.
 A `dist/` folder may still exist at the repository root from builds before Phase 1b. It is
 git-ignored and no longer produced.
 

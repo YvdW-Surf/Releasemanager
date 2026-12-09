@@ -29,6 +29,27 @@ Project rules require runtime validation of external data
 - "Today" is evaluated in the Europe/Amsterdam time zone, so the functions take the current
   date as a parameter to stay pure and testable.
 
+## Implementation (Phase 2, 2026-12-09)
+
+- Workspace `@releasecalendar/shared` in `packages/shared/`, depending on `zod` ^4.6.7
+  (evaluated 2026-12-09: MIT, official repository, no dependencies, no install scripts,
+  published from GitHub Actions with the author's approval).
+- `src/schemas.ts`: domain schemas only: `isoDateSchema` (rejects impossible dates such as
+  `2026-02-30`), `hexColorSchema` (Q17), `environmentConfigSchema` (strict object, so typos in
+  the config are rejected; `rank` optional per Q4), `releaseEnvironmentSchema`, and
+  `FALLBACK_ENVIRONMENT_COLOR`. API request and response schemas are added in Phases 3–5,
+  together with the endpoints that use them.
+- `src/release-status.ts`: `getStatus`, `getProgress` (`null` = "n/a"), `isBehind`,
+  `isComplete`, `getProductionDate`, `findOverlaps` and `toReleaseDate` (the Europe/Amsterdam
+  date of an instant). The rules are in
+  [DATA-FLOW.md](../architecture/DATA-FLOW.md#release-status-rules-decided).
+- Its tsconfig has `lib: ["ES2022"]` and `types: []`. Verified: `document` and `process`
+  fail to compile, so browser-only and Node-only APIs cannot slip in.
+- The package exports its TypeScript source (`"exports": { ".": "./src/index.ts" }`); there is
+  no build step. Verified: Node 26 imports it directly (type stripping), and Vite compiles it
+  for the SPA.
+- Tests run in Vitest's default `node` environment: 55 tests, about 1.6 seconds.
+
 ## Open questions
 
 Q27 (non-numeric GitHub tags): see [OPEN-QUESTIONS.md](../architecture/OPEN-QUESTIONS.md).

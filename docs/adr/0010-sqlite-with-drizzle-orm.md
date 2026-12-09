@@ -33,8 +33,45 @@ write-light. Operations should be minimal, and local development should be simpl
 - Repositories can be tested against an in-memory SQLite database.
 - A restore procedure must be documented (acceptance criterion 20).
 
+## Implementation (Phase 3, 2026-12-09)
+
+### Dependencies (evaluated 2026-12-09)
+
+| Package | Version | Notes |
+|---|---|---|
+| `better-sqlite3` | ^13.2.0 | MIT. Ships prebuilt binaries for linux/darwin/win32 x64 and arm64, including musl; uses Node's stable add-on interface, so it works on Node 26. **No install script** and no compiler needed in Docker (Q19). |
+| `@types/better-sqlite3` | ^9.6.0 | Community types; `better-sqlite3` 13 ships none. The types describe version 9; the API used here is unchanged (assumption, checked only by our tests). |
+| `drizzle-orm` | ^0.45.4 | Apache-2.0, no dependencies. Stable 0.45 has no `node:sqlite` driver; it exists only in 1.0 pre-releases. |
+| `drizzle-kit` | ^0.31.11 | MIT. Development only (`npm run db:generate -w @releasecalendar/api`). |
+
+### Accepted advisory
+
+`drizzle-kit` 0.31.11 depends on `@esbuild-kit/esm-loader`, which brings **esbuild 0.18.20**,
+affected by [GHSA-67mh-4wv8-2f99](https://github.com/advisories/GHSA-67mh-4wv8-2f99) (moderate):
+esbuild's development **server** lets any website send requests to it and read the responses.
+`npm audit` reports this as 4 moderate findings (one advisory). npm's only fix is downgrading to
+`drizzle-kit` 0.18.1.
+
+Accepted by the developer on 2026-12-09, because:
+
+- `drizzle-kit` is a development tool. It uses esbuild to load TypeScript files, not to run a
+  web server (assumption based on how drizzle-kit works; its source was not reviewed).
+- It is not part of the runtime and will not be in the production image.
+
+**Recheck on every `drizzle-kit` update**, and remove this section when `npm audit` is clean.
+
+### Code
+
+- `apps/api/src/db/schema.ts`: the four tables, unique (`application`, `release_nr`) and
+  (`application`, `version`) (Q26), a `CHECK` on `release_type`, cascade delete of environment
+  rows, and the (`environment`, `planned_date`) index.
+- `apps/api/drizzle/`: generated migrations (`0000_initial_schema.sql`). Prettier skips this folder.
+- `apps/api/src/db/client.ts`: `openDatabase(path)` creates the directory, applies the PRAGMAs
+  (WAL only for files), and runs pending migrations at startup.
+- Tests: migrations apply to an empty database and are not re-applied; PRAGMAs; cascade delete;
+  both unique indexes; foreign key; `release_type` check.
+- Local development: the database is `data/releasecalendar.db` at the repository root (git-ignored).
+
 ## Open questions
 
-Q19 (driver: `better-sqlite3` or `node:sqlite`, deferred to Phase 3), Q21 (restore procedure),
-Q26 (unique index on `release_nr` and/or `version`):
-see [OPEN-QUESTIONS.md](../architecture/OPEN-QUESTIONS.md).
+Q21 (restore procedure): see [OPEN-QUESTIONS.md](../architecture/OPEN-QUESTIONS.md).

@@ -17,3 +17,6 @@ dist-ssr
 # Claude Code personal settings
 .claude/settings.local.json
 git
+
+# Local SQLite database and backups (config/config.example.yaml)
+/data/

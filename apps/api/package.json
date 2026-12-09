@@ -1,0 +1,32 @@
+{
+  "name": "@releasecalendar/api",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "NODE_ENV=development AUTH_MODE=dev CONFIG_PATH=../../config/config.example.yaml node --watch src/main.ts",
+    "start": "node src/main.ts",
+    "test": "vitest run",
+    "db:generate": "drizzle-kit generate"
+  },
+  "dependencies": {
+    "@fastify/cookie": "^11.1.5",
+    "@fastify/csrf-protection": "^8.0.2",
+    "@fastify/rate-limit": "^11.3.0",
+    "@fastify/session": "^11.2.1",
+    "@releasecalendar/shared": "*",
+    "better-sqlite3": "^13.2.0",
+    "drizzle-orm": "^0.45.4",
+    "fastify": "^5.12.8",
+    "openid-client": "^6.9.1",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^9.6.0",
+    "@types/node": "^26.6.11",
+    "drizzle-kit": "^0.31.11",
+    "typescript": "~5.9.0",
+    "vitest": "^5.1.2"
+  }
+}

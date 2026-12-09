@@ -32,8 +32,9 @@ config/            config.example.yaml, deployment step templates (markdown)
 
 - Root package renamed to `releasecalendar`; the SPA is workspace `@releasecalendar/web`.
 - `src/`, `index.html`, `vite.config.ts` and the app tsconfigs moved to `apps/web/`.
-- `workspaces` is `["apps/*"]`. `packages/*` is added in Phase 2, when `packages/shared`
-  gets its first content.
+- `workspaces` is `["apps/*", "packages/*"]` (`packages/*` added in Phase 2 with `packages/shared`).
+- Internal packages export their TypeScript source and have no build step
+  ([ADR-0011](0011-shared-zod-schemas-and-domain-logic.md)).
 - Each workspace declares the dependencies its own scripts use (the web workspace includes
   `typescript` for its `tsc -b && vite build`). The root keeps only repository-wide tooling
   (TypeScript, ESLint and plugins).

@@ -1,0 +1,69 @@
+import Fastify, {
+  type FastifyInstance,
+  type FastifyServerOptions,
+} from "fastify";
+import { createOidcClient, type OidcClient } from "./auth/oidc.ts";
+import { registerAuth } from "./auth/plugin.ts";
+import type { AppConfig } from "./config/schema.ts";
+import type { DatabaseConnection } from "./db/client.ts";
+import { registerAuthRoutes } from "./routes/auth.ts";
+import { registerHealthRoutes } from "./routes/health.ts";
+
+export interface AppDependencies {
+  readonly config: AppConfig;
+  readonly database: DatabaseConnection;
+  /** `true`: structured JSON logs (pino). `false`: silent, for tests. */
+  readonly logger: boolean;
+  /** Replaces the SURFconext client; used by tests. */
+  readonly oidc?: OidcClient;
+  /** Clock, replaceable in tests. */
+  readonly now?: () => Date;
+}
+
+/** Builds the Fastify application without starting to listen, so tests can use `inject()`. */
+export async function buildApp({
+  config,
+  database,
+  logger,
+  oidc,
+  now,
+}: AppDependencies): Promise<FastifyInstance> {
+  const app = Fastify({
+    logger: logger ? loggerOptions : false,
+    trustProxy: config.server.trustProxy,
+  });
+
+  await registerAuth(app, config.session, database);
+
+  registerHealthRoutes(app, database);
+  registerAuthRoutes(app, {
+    auth: config.auth,
+    database,
+    oidc:
+      config.auth.mode === "oidc"
+        ? (oidc ?? createOidcClient(config.auth.oidc))
+        : undefined,
+    ...(now === undefined ? {} : { now }),
+  });
+
+  return app;
+}
+
+const loggerOptions: FastifyServerOptions["logger"] = {
+  serializers: {
+    req(request) {
+      return {
+        method: request.method,
+        url: redactUrl(request.url),
+        remoteAddress: request.ip,
+      };
+    },
+  },
+};
+
+/** The login callback carries the one-time authorization code: keep it out of the logs. */
+function redactUrl(url: string): string {
+  return url.startsWith("/api/auth/callback")
+    ? "/api/auth/callback?[redacted]"
+    : url;
+}

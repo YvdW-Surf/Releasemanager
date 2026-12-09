@@ -36,7 +36,27 @@ and that such features would need a server-side component.
 - Each Fastify plugin still needs the dependency evaluation in
   [DEPENDENCIES.MD](../../.claude/docs/DEPENDENCIES.MD) before installation.
 
+## Implementation (Phase 3, 2026-12-09)
+
+- Workspace `@releasecalendar/api` in `apps/api/`, with `fastify` ^5.12.8 (MIT, active) and
+  `yaml` ^2.9.1 (ISC, no dependencies) for the configuration file.
+- Node 26 runs the TypeScript source directly (type stripping); no build step, no `tsx`.
+  `npm run dev:api` uses `node --watch` with `config/config.example.yaml`.
+- `src/app.ts`: `buildApp()` creates the Fastify instance without listening, so tests use `inject()`.
+- `src/main.ts`: loads the configuration (`CONFIG_PATH`), opens the database, listens on
+  `server.host`/`server.port` (defaults `127.0.0.1:3000`), and shuts down cleanly on SIGINT/SIGTERM.
+- `src/config/`: Zod schema and loader for the YAML file. Relative database paths are relative
+  to the configuration file; `GITHUB_TOKEN_<APP>` overrides tokens (Q12); the default environment
+  list must use configured keys (Q5); duplicate keys and ranks are rejected. OIDC, session and
+  `trustProxy` settings were added in Phase 4.
+- `src/routes/health.ts`: `GET /api/health`, 200 or 503.
+- Phase 4 added `@fastify/cookie`, `@fastify/session`, `@fastify/csrf-protection` and
+  `@fastify/rate-limit` ([ADR-0014](0014-oidc-authentication-with-server-side-sessions.md));
+  `buildApp()` is now async because plugins are registered before the routes.
+- Other plugins are added with the features that need them. Vite does not proxy
+  `/api` yet; that comes with the first SPA feature that calls the API (Phase 7).
+
 ## Open questions
 
-Q18: production runs behind a reverse proxy that terminates TLS, so `trustProxy` is enabled
-(interpretation, to confirm in Phase 4). See [OPEN-QUESTIONS.md](../architecture/OPEN-QUESTIONS.md).
+None. Q18 is decided: `server.trustProxy` is configurable and off by default. See
+[OPEN-QUESTIONS.md](../architecture/OPEN-QUESTIONS.md).

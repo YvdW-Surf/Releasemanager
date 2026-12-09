@@ -23,7 +23,8 @@
 | Q8 | Which releases trigger an overlap warning? | **Any two releases**, of any application, with a production-environment planned date on the same day. | Decided |
 | Q9 | How do release number, version and tags relate to GitHub? | The **release number is read from the GitHub tag** and is **unique per application**. The **version is free text typed by the user**. | Decided |
 | Q10 | Do auto-saves update `releases.updated_at`? | No. | Decided |
-| Q26 | Q9 follow-up: the specification has a unique index on (`application`, `version`). Replace it with (`application`, `release_nr`), or keep both? | — | Open (Phase 3) |
+| Q26 | Q9 follow-up: the specification has a unique index on (`application`, `version`). Replace it with (`application`, `release_nr`), or keep both? | **Both**: unique (`application`, `release_nr`) and unique (`application`, `version`). | Decided |
+| Q28 | A user can delete an environment row from one release. Which production environments count for "complete" and the production date? | Only the production rows in the release's **own list**. A release without production rows is never complete and has no production date. | Decided |
 | Q27 | Q9 follow-up: what happens with a GitHub tag that is not a plain number (for example `v1.2.0`)? Skip it, strip a prefix, or let the user type the number? | — | Open (Phase 6) |
 
 ## Integrations and configuration
@@ -34,8 +35,8 @@
 | Q12 | Naming rule for `GITHUB_TOKEN_<APP>`? | Application key in upper case, with every non-alphanumeric character replaced by `_` (`OpenConext-myconext` → `GITHUB_TOKEN_OPENCONEXT_MYCONEXT`). | Decided |
 | Q13 | SURFconext: client registered, claims released, `localhost` redirects allowed? | Yes to all (stated by the developer). | Decided |
 | Q14 | Is anything from the "PHP/MariaDB specification" still needed? | No. | Decided |
-| Q19 | SQLite driver: `better-sqlite3` or `node:sqlite`? | Decide during dependency evaluation. | Deferred (Phase 3) |
-| Q20 | Session store for `@fastify/session`? | Decide during dependency evaluation. | Deferred (Phase 4) |
+| Q19 | SQLite driver: `better-sqlite3` or `node:sqlite`? | `better-sqlite3` 13 (prebuilt binaries, no install script). Stable Drizzle has no `node:sqlite` driver. | Decided |
+| Q20 | Session store for `@fastify/session`? | **Own store** on the SQLite `sessions` table (`SqliteSessionStore`), no extra dependency (Phase 4). | Decided |
 | Q21 | Backup trigger and restore procedure? | Daily backup triggered by **host cron**. Restore procedure not defined yet. | Decided (trigger); Open (restore, Phase 8) |
 
 ## Security
@@ -45,7 +46,7 @@
 | Q15 | When is the dev mock login allowed? | Only when `NODE_ENV=development` **and** `AUTH_MODE=dev`. | Decided |
 | Q16 | Public endpoint exposure and rate limiting | Public exposure is intended; the endpoint is rate-limited. | Decided |
 | Q17 | Environment colours from config | Validated as hex colours in the config schema. | Decided |
-| Q18 | Hosting: TLS, reverse proxy, `Secure` cookies in development | Answer: "yes". Understood as: production runs behind a reverse proxy that terminates TLS (Fastify `trustProxy` on, `Secure` cookies), and local development over plain-HTTP `localhost` must still work. | Interpretation (confirm in Phase 4) |
+| Q18 | Hosting: TLS, reverse proxy, `Secure` cookies in development | Production runs behind a TLS-terminating reverse proxy. `server.trustProxy` is **configurable and off by default** (`true`, or the proxy's addresses/CIDRs). `Secure` cookies everywhere except `NODE_ENV=development`, so plain-HTTP `localhost` works (Phase 4). | Decided |
 
 ## Project
 

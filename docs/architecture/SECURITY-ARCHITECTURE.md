@@ -18,10 +18,13 @@
 ### Authentication and sessions ([ADR-0014](../adr/0014-oidc-authentication-with-server-side-sessions.md))
 
 - OIDC authorization code flow with PKCE and client secret, run by the API.
-- ID token: signature via JWKS, RS256 only, `iss`, `aud`, `exp`, `nonce` checked; `state` checked on callback.
-- Session ID regenerated after login.
-- Server-side sessions; cookie `HttpOnly`, `Secure`, `SameSite=Lax`, sliding expiry.
-- No tokens in JavaScript or `localStorage`.
+- ID token: signature via JWKS (explicitly enabled in openid-client), RS256 only, `iss`, `aud`,
+  `exp`, `nonce` checked; `state` checked on callback (implemented, Phase 4).
+- Session renewed after login (generation ID rotated; a pre-login cookie no longer works).
+- Server-side sessions; cookie `HttpOnly`, `Secure` (not in development), `SameSite=Lax`, sliding expiry.
+- No tokens in JavaScript or `localStorage`. OIDC tokens are kept in the server-side session
+  **unencrypted** (developer decision; readable in the database and its backups).
+- Session secret of at least 32 characters required outside development.
 - HTTPS required for callback URLs, except `localhost` in development.
 - All endpoints require a session except `/api/auth/*`, `/api/public/*` and `/api/health`.
 - No roles: every authenticated user has full access (developer decision).
@@ -38,11 +41,14 @@
 - `/api/public/releases` is intentionally public: application names, production dates and
   GitHub changes (Q16).
 
-### Hosting (interpretation of Q18, confirm in Phase 4)
+### Hosting (Q18, decided)
 
-- Production runs behind a reverse proxy that terminates TLS. Fastify `trustProxy` is enabled,
-  so HTTPS detection, `Secure` cookies and per-client rate limiting work.
-- Local development over plain-HTTP `localhost` must still work with sessions.
+- Production runs behind a reverse proxy that terminates TLS. `server.trustProxy` must then be
+  set (`true` or the proxy's addresses), otherwise HTTPS is not detected, the `Secure` session
+  cookie is not sent, and rate limiting sees only the proxy's IP. It is off by default, so
+  `X-Forwarded-*` headers cannot be spoofed when there is no proxy.
+- Local development over plain-HTTP `localhost` works because `Secure` is dropped when
+  `NODE_ENV=development`.
 
 ### Output and browser
 

@@ -1,0 +1,93 @@
+# ReleaseCalendar API configuration.
+# The API reads the file named by the CONFIG_PATH environment variable and refuses to start
+# if it is invalid. Relative paths are relative to this file.
+#
+# Secrets do not belong in this file. Set them as environment variables:
+#   SESSION_SECRET      at least 32 characters (random in NODE_ENV=development if unset)
+#   OIDC_CLIENT_SECRET  the SURFconext client secret
+#   GITHUB_TOKEN_<APPLICATION KEY>  upper case, other characters replaced by "_"
+#                       (OpenConext-myconext -> GITHUB_TOKEN_OPENCONEXT_MYCONEXT)
+#
+# Login: AUTH_MODE=dev gives a mock login without SURFconext. It is refused unless
+# NODE_ENV=development (npm run dev:api sets both).
+
+server:
+  host: 127.0.0.1 # use 0.0.0.0 inside a container
+  port: 3000
+  # Behind a TLS-terminating reverse proxy, set this to the proxy address(es), e.g.
+  # ["10.0.0.5"]. Without it the Secure session cookie is never set and login fails.
+  trustProxy: false
+
+session:
+  maxAgeHours: 8 # sliding expiry
+
+oidc:
+  issuer: https://connect.test.surfconext.nl
+  clientId: REPLACE-WITH-CLIENT-ID
+  # Registered with SURFconext; http is only allowed for localhost.
+  redirectUri: http://localhost:5173/api/auth/callback
+
+database:
+  path: ../data/releasecalendar.db
+  backupDir: ../data/backups
+
+applications:
+  - key: OpenConext-myconext
+    label: OpenConext myconext
+    github:
+      repository: OpenConext/OpenConext-myconext
+  - key: openconext-invite
+    label: OpenConext invite
+    github:
+      repository: OpenConext/openconext-invite
+
+# rank: higher wins for the status. Environments without a rank never set the status.
+# production: these environments decide "complete", the production date and overlaps.
+# color: optional; environments without one use fallbackColor.
+# The colours below are examples; replace them with the team's colours.
+environments:
+  - { key: test2, label: Test 2, production: false, rank: 1 }
+  - { key: test, label: Test, production: false, rank: 2 }
+  - { key: 4eset, label: 4e set, production: false, rank: 3 }
+  - {
+      key: accblauw,
+      label: Acc blauw,
+      production: false,
+      rank: 4,
+      color: "#60a5fa",
+    }
+  - {
+      key: accrood,
+      label: Acc rood,
+      production: false,
+      rank: 5,
+      color: "#f87171",
+    }
+  - {
+      key: prodblauw,
+      label: Prod blauw,
+      production: true,
+      rank: 6,
+      color: "#2563eb",
+    }
+  - {
+      key: prodrood,
+      label: Prod rood,
+      production: true,
+      rank: 7,
+      color: "#dc2626",
+    }
+  - { key: loadbalancer 50/50, label: Loadbalancer 50/50, production: false }
+
+# Checklist of a new release, in this order.
+defaultEnvironments:
+  - test2
+  - test
+  - accrood
+  - accblauw
+  - 4eset
+  - prodblauw
+  - prodrood
+  - loadbalancer 50/50
+
+fallbackColor: "#9ca3af"
