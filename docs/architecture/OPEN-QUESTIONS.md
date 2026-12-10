@@ -21,11 +21,11 @@
 | Q6 | Progress when a release has no environments? | Show **"n/a"** instead of a progress bar. | Decided |
 | Q7 | "Behind": time zone, and is today already behind? | Europe/Amsterdam. Behind only when the planned date is **before** today. | Decided |
 | Q8 | Which releases trigger an overlap warning? | **Any two releases**, of any application, with a production-environment planned date on the same day. | Decided |
-| Q9 | How do release number, version and tags relate to GitHub? | The **release number is read from the GitHub tag** and is **unique per application**. The **version is free text typed by the user**. | Decided |
+| Q9 | How do release number, version and tags relate to GitHub? | **Revised in Phase 6:** the **GitHub tag fills the version** (as in the specification's create flow); the **release number is an integer typed by the user**. Both are unique per application (Q26). A GitHub release counts as already planned when a release of that application has the tag as version. Reason: the demo repositories tag with versions such as `8.5.6` and `1.2.6` (verified against the GitHub API, 2026-12-09), which cannot be an integer release number. The first decision (release number from the tag) is replaced. | Decided |
 | Q10 | Do auto-saves update `releases.updated_at`? | No. | Decided |
 | Q26 | Q9 follow-up: the specification has a unique index on (`application`, `version`). Replace it with (`application`, `release_nr`), or keep both? | **Both**: unique (`application`, `release_nr`) and unique (`application`, `version`). | Decided |
 | Q28 | A user can delete an environment row from one release. Which production environments count for "complete" and the production date? | Only the production rows in the release's **own list**. A release without production rows is never complete and has no production date. | Decided |
-| Q27 | Q9 follow-up: what happens with a GitHub tag that is not a plain number (for example `v1.2.0`)? Skip it, strip a prefix, or let the user type the number? | — | Open (Phase 6) |
+| Q27 | Q9 follow-up: what happens with a GitHub tag that is not a plain number (for example `v1.2.0`)? Skip it, strip a prefix, or let the user type the number? | Resolved by the revised Q9: tags are versions, so any tag is used as is. Tags outside `[A-Za-z0-9._+-]` (max 100) are skipped. **Pre-releases are offered too, flagged** (`prerelease: true`); drafts never. | Decided |
 
 ## Integrations and configuration
 

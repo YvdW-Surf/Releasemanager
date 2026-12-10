@@ -64,8 +64,8 @@ environment keys are hard-coded (Q2). Today is the current date in **Europe/Amst
 | Production date | The **latest** planned date of the production rows in the release's **own list**, only if **every** one of them has a planned date; otherwise none (also none without production rows) | Q1, Q28 |
 | Overlap | Two releases (any applications) have a production-environment planned date on the same day | Q8 |
 
-Release number and version (Q9): the release number is read from the GitHub tag and is
-unique per application; the version is free text typed by the user.
+Release number and version (Q9, revised in Phase 6): the GitHub tag fills the version; the
+release number is an integer typed by the user. Both are unique per application (Q26).
 
 ### Saving
 

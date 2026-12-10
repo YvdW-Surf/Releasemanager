@@ -3,7 +3,7 @@ import type {
   InjectOptions,
   LightMyRequestResponse,
 } from "fastify";
-import { buildApp } from "../app.ts";
+import { type AppDependencies, buildApp } from "../app.ts";
 import { CSRF_HEADER, SESSION_COOKIE } from "../auth/plugin.ts";
 import {
   type DatabaseConnection,
@@ -28,7 +28,10 @@ export interface LoggedInApp {
 }
 
 /** An app in development mode (mock login) with the developer logged in. */
-export async function loggedInApp(now?: () => Date): Promise<LoggedInApp> {
+export async function loggedInApp({
+  now,
+  github,
+}: Pick<AppDependencies, "now" | "github"> = {}): Promise<LoggedInApp> {
   const database = openDatabase(IN_MEMORY);
   const app = await buildApp({
     config: testConfig(DEV_ENV),
@@ -36,6 +39,7 @@ export async function loggedInApp(now?: () => Date): Promise<LoggedInApp> {
     templates: TEST_TEMPLATES,
     logger: false,
     ...(now === undefined ? {} : { now }),
+    ...(github === undefined ? {} : { github }),
   });
 
   const login = await app.inject({ method: "GET", url: "/api/auth/login" });

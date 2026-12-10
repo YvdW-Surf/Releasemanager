@@ -21,7 +21,7 @@ describe("releases API", () => {
   let t: LoggedInApp;
 
   beforeEach(async () => {
-    t = await loggedInApp(() => new Date("2026-06-15T10:00:00Z"));
+    t = await loggedInApp({ now: () => new Date("2026-06-15T10:00:00Z") });
   });
 
   afterEach(async () => {

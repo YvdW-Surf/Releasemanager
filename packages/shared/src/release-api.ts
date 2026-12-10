@@ -25,9 +25,9 @@ const releaseFieldsSchema = z.strictObject({
   /** Key of a configured application. */
   application: z.string().min(1),
   releaseType: releaseTypeSchema,
-  /** Usually the GitHub tag number; unique per application (Q9, Q26). */
-  releaseNr: z.int().positive(),
   /** Typed by the user; unique per application (Q9, Q26). */
+  releaseNr: z.int().positive(),
+  /** Usually a GitHub tag such as 8.5.6; unique per application (Q9, Q26). */
   version: shortText,
   previousVersion: optionalText(100),
   description: optionalText(10_000),
@@ -36,7 +36,7 @@ const releaseFieldsSchema = z.strictObject({
   /** Tag in surfconext-deployment-environments; defaults to the release number. */
   environmentsTag: optionalText(100),
   /** Release notes, usually from GitHub. Markdown. */
-  changes: optionalText(100_000),
+  changes: optionalText(125_000),
   /** Markdown, copied from the template when the release is created. */
   deploymentSteps: optionalText(100_000),
   rollbackInfo: optionalText(20_000),
@@ -185,9 +185,16 @@ export const deploymentStepsSchema = z.strictObject({
 });
 export type DeploymentSteps = z.infer<typeof deploymentStepsSchema>;
 
-/** Error body of 400, 404, 409 and 500 responses (401 from the guard has no message). */
+/** Error body of 400, 404, 409, 500, 502 and 503 responses (401 from the guard has no message). */
 export const apiErrorSchema = z.strictObject({
-  error: z.enum(["bad_request", "not_found", "conflict", "internal"]),
+  error: z.enum([
+    "bad_request",
+    "not_found",
+    "conflict",
+    "internal",
+    "github_unavailable",
+    "github_rate_limited",
+  ]),
   message: z.string(),
   /** For conflicts on unique fields: which field. */
   field: z.string().optional(),

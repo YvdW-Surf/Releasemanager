@@ -39,3 +39,5 @@ the last four months, no install scripts of their own):
 - `apps/api/vitest.config.ts` raises the test timeout to 30 s. Reason: on the dev container's
   Windows mount, the first test that touches Fastify spends ~5 s loading modules (profiled:
   file `stat` calls), over Vitest's 5 s default. The code itself answers in milliseconds.
+  Since Phase 6 the hook timeout is 30 s too: `beforeEach` hooks that build a logged-in app
+  took up to 12.6 s for the first test of a file, over the 10 s hook default.

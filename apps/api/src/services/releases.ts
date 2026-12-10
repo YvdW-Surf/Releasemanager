@@ -122,6 +122,18 @@ export class ReleaseService {
       );
   }
 
+  /** Versions already in the calendar for an application (to hide those GitHub releases). */
+  versionsOf(application: string): ReadonlySet<string> {
+    return new Set(
+      this.#db
+        .select({ version: releases.version })
+        .from(releases)
+        .where(eq(releases.application, application))
+        .all()
+        .map((row) => row.version),
+    );
+  }
+
   get(id: number): Result<ReleaseDetail> {
     const all = this.#loadAll();
     const found = all.find(({ release }) => release.id === id);

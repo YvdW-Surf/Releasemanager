@@ -8,9 +8,11 @@ import type { AppConfig } from "./config/schema.ts";
 import type { DatabaseConnection } from "./db/client.ts";
 import { registerErrorHandler } from "./http/responses.ts";
 import { registerAuthRoutes } from "./routes/auth.ts";
+import { registerGithubRoutes } from "./routes/github.ts";
 import { registerReferenceRoutes } from "./routes/config.ts";
 import { registerHealthRoutes } from "./routes/health.ts";
 import { registerReleaseRoutes } from "./routes/releases.ts";
+import { GithubClient } from "./services/github.ts";
 import { ReleaseService } from "./services/releases.ts";
 import type { DeploymentTemplates } from "./services/templates.ts";
 
@@ -25,6 +27,8 @@ export interface AppDependencies {
   readonly oidc?: OidcClient;
   /** Clock, replaceable in tests. */
   readonly now?: () => Date;
+  /** Replaces the GitHub client (fake fetch); used by tests. */
+  readonly github?: GithubClient;
 }
 
 /** Builds the Fastify application without starting to listen, so tests can use `inject()`. */
@@ -35,6 +39,7 @@ export async function buildApp({
   logger,
   oidc,
   now,
+  github,
 }: AppDependencies): Promise<FastifyInstance> {
   const app = Fastify({
     logger: logger ? loggerOptions : false,
@@ -62,6 +67,11 @@ export async function buildApp({
     ...(now === undefined ? {} : { now }),
   });
   registerReleaseRoutes(app, releases);
+  registerGithubRoutes(
+    app,
+    github ?? new GithubClient(config.applications),
+    releases,
+  );
   registerReferenceRoutes(app, {
     config,
     db: database.db,

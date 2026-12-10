@@ -23,9 +23,10 @@
 | No valid session | 401 `{ error: "unauthorized" }`, also for unknown `/api` paths (implemented, Phase 4) |
 | Missing or invalid CSRF token | 403 from `@fastify/csrf-protection` (implemented, Phase 4) |
 | Release changed since the edit started | 409 `{ error: "conflict", message }` on manual save (implemented, Phase 5) |
-| Too many requests (auth, GitHub proxy) | 429 from the rate limiter (auth: 20/minute per IP, implemented) |
-| GitHub unavailable, rate-limited, repo or tag not found, timeout | Explicit error to the SPA; must not crash the API |
-| GitHub tag is not a plain number | Behaviour open (Q27) |
+| Too many requests (auth, GitHub proxy, public list) | 429 from the rate limiter: auth 20, GitHub proxy 30, public list 60 per minute per IP (implemented) |
+| GitHub repository, tag or application not found | 404 `{ error: "not_found", message }` (implemented, Phase 6) |
+| GitHub rate limit reached | 503 `{ error: "github_rate_limited", message }` with `Retry-After` (implemented, Phase 6) |
+| GitHub timeout (10 s), network error, other error status, malformed response | 502 `{ error: "github_unavailable", message }`; the reason is logged as a warning (implemented, Phase 6) |
 | OIDC callback fails (`state`, token validation, no login in progress) | Login is refused, a warning is logged, the browser is redirected to `/?login=failed` (implemented, Phase 4) |
 | `AUTH_MODE=dev` without `NODE_ENV=development`, missing or short session secret, missing OIDC client secret | API refuses to start (exit code 1) |
 | Database unavailable | `GET /api/health` returns 503 `{ status: "error", reason: "database unavailable" }` (implemented, Phase 3) |

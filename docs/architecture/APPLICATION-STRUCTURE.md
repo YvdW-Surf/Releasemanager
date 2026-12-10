@@ -39,9 +39,9 @@ apps/
       config/           YAML loading + Zod validation, secrets from the environment
       db/               Drizzle schema, openDatabase(), health check
       http/             Request validation (Zod safeParse → 400), service errors → 400/404/409, generic 500
-      routes/           HTTP handlers (health, auth, releases, config/users/templates/public)
-      services/         Business logic (releases, users, deployment templates)
-      test-support/     Test fixtures: config, templates, logged-in app, fake OIDC provider
+      routes/           HTTP handlers (health, auth, releases, config/users/templates/public, GitHub proxy)
+      services/         Business logic (releases, users, deployment templates, GitHub client with cache)
+      test-support/     Test fixtures: config, templates, logged-in app, fake OIDC provider, fake GitHub
 packages/
   shared/               "@releasecalendar/shared": domain schemas and release status rules (ADR-0011)
     package.json        Depends on zod; exports src/index.ts (no build step); script test
@@ -51,6 +51,7 @@ packages/
       schemas.ts        Zod schemas: ISO date, hex colour, environment config, environment row
       release-status.ts Status, progress, behind, complete, production date, overlap, today
       release-api.ts    Request and response schemas of the releases API (used by API and SPA)
+      github-api.ts     Response schemas of the GitHub proxy
       users.ts          Display name rule
       *.test.ts         Unit tests (node environment)
 config/
