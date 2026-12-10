@@ -1,0 +1,56 @@
+.list {
+  list-style: none;
+  margin: 0 0 var(--space-3);
+  padding: 0;
+}
+
+/* Compact rows: checkbox and label left, date in the middle, actions right (spec). */
+.row {
+  display: grid;
+  grid-template-columns: minmax(10rem, 1fr) auto auto;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-1) var(--space-2);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.dragging {
+  position: relative;
+  z-index: 1;
+  box-shadow: var(--shadow);
+}
+
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  cursor: pointer;
+}
+
+.check input {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.rowActions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.handle {
+  cursor: grab;
+  touch-action: none;
+  padding: 0 var(--space-2);
+}
+
+.add {
+  margin-top: var(--space-2);
+}
+
+@media (max-width: 30rem) {
+  .row {
+    grid-template-columns: 1fr auto;
+  }
+}

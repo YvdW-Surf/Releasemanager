@@ -4,7 +4,8 @@
 
 ## Current state (verified)
 
-- No error boundaries, runtime validation, or loading/error/empty states.
+- SPA (Phase 7): every response body is validated with the shared Zod schemas; loading, error
+  (with "Try again") and empty states on every page; one route error boundary.
 - Logging: ESLint allows `console.warn` and `console.error`; other `console` calls produce a lint warning.
 - No error-monitoring service.
 
@@ -36,13 +37,15 @@
 
 | Situation | Behaviour |
 |---|---|
-| Any 401 | Back to the logged-out state (public view) |
-| 409 on manual save | Tell the user the release changed, and offer to reload |
-| Failed auto-save | Roll back the optimistic update; toast with a retry option |
-| Loading | Loading indicator for every async operation |
-| Empty data | Explicit empty states (no releases, no GitHub releases); a release with no environments shows progress "n/a" |
-| Response does not match the shared schema | Treated as an error |
-| Unexpected rendering error | Caught by an error boundary (placement still open) |
+| Any 401 | Back to the logged-out state (public view); all cached data is dropped (implemented, Phase 7) |
+| 409 on manual save | Tell the user the release changed, and offer to reload; a 409 on release number or version is shown on that field (implemented, Phase 7) |
+| Failed auto-save | Roll back the optimistic update; toast with a retry option (implemented, Phase 7) |
+| Loading | Loading indicator for every async operation (implemented, Phase 7) |
+| Empty data | Explicit empty states (no releases, no GitHub releases); a release with no environments shows progress "n/a" (implemented, Phase 7) |
+| Response does not match the shared schema | Treated as an error: "The server sent an unexpected response."; details in the browser console (implemented, Phase 7) |
+| Network failure | "The server cannot be reached…" with "Try again" (implemented, Phase 7) |
+| GitHub unavailable or rate-limited | Message on the create form; the user can type the version and changes (implemented, Phase 7) |
+| Unexpected rendering error | Caught by the error boundary on the layout route; the header stays usable (implemented, Phase 7) |
 
 ### Tests required ([`testing.md`](../../.claude/rules/testing.md) and the specification)
 
@@ -52,6 +55,5 @@ GitHub API failures and malformed responses.
 ## Open decisions
 
 - One JSON error format for all API errors (for example `{ code, message }`). Not specified.
-- Error boundary placement.
 - Text of user-facing error messages.
 - Whether an error-monitoring service will be used.

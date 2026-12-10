@@ -21,7 +21,11 @@ dark and auto themes, environment colours from config, and a strict Content-Secu
 ## Consequences
 
 - Vite emits external CSS files, which fits `style-src 'self'`.
-- Dynamic colours are set through React's `style` prop (for example a custom property).
-  Assumption, to verify in Phase 7: the CSP does not block this, because browsers only
-  block inline `style` attributes written in HTML, not styles set from JavaScript.
+- Dynamic colours are set through React's `style` prop (Phase 7: background and text colour
+  of status badges and environment dots; text colour is black or white, whichever contrasts
+  more). React sets these through the CSSOM. Assumption, still to verify in Phase 8 when the
+  CSP header is added: `style-src 'self'` does not block this, because browsers only block
+  inline `style` attributes written in HTML, not styles set from JavaScript.
+- The stored theme is applied in `main.tsx` before the first render, not by an inline script
+  in `index.html` (the CSP allows none). A page may briefly show the OS theme before that.
 - Colours from config are validated as hex values in the config schema (Q17).

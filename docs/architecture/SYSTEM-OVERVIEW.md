@@ -20,15 +20,15 @@ The product name is **ReleaseCalendar** (Q22). The npm packages are `releasecale
 
 | Aspect | Value |
 |---|---|
-| Application | Static "Hello World" page (title "ReleaseCalendar"). No features, integrations or data access |
+| Application | SPA with public view, overview, create and detail pages (Phase 7) on top of the API (Phases 3–6) |
 | Repository layout | npm workspaces: the SPA `apps/web` and `packages/shared` ([ADR-0012](../adr/0012-npm-workspaces-monorepo.md)) |
 | Domain logic | Release status rules and domain schemas in `packages/shared`, with unit tests ([ADR-0011](../adr/0011-shared-zod-schemas-and-domain-logic.md)) |
-| Type | SPA (`apps/web`) plus an API (`apps/api`, Fastify) with SQLite. The API has only `GET /api/health` so far; the SPA does not call it yet |
+| Type | SPA (`apps/web`) plus an API (`apps/api`, Fastify) with SQLite; in development Vite forwards `/api` to the API |
 | UI | React and react-dom (declared `^19.2.0`, installed 19.3.1) |
 | Build / dev server | Vite (installed 7.3.8) with `@vitejs/plugin-react` |
 | Language | TypeScript (installed 5.9.3), strict, project references |
 | Static analysis | ESLint (installed 10.16.0), flat config |
-| Tests | Vitest 5 with React Testing Library and jsdom; one smoke test ([ADR-0004](../adr/0004-vitest-as-test-runner.md)) |
+| Tests | Vitest 5; SPA tests with React Testing Library, user-event and jsdom against a fake API ([ADR-0004](../adr/0004-vitest-as-test-runner.md)) |
 | Package manager | npm with lockfile |
 | Development environment | Dev container, Node 26 ([ADR-0008](../adr/0008-dev-container-as-reference-environment.md)) |
 | CI | None |

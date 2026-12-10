@@ -1,7 +1,14 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import { createBrowserRouter } from "react-router";
 import "./index.css";
-import { App } from "./App.tsx";
+import { App, routes } from "./App.tsx";
+import { createQueryClient } from "./api/query-client.ts";
+import { applyTheme, readTheme } from "./lib/theme.ts";
+
+// Apply the stored theme before the first render. An inline script in index.html would do
+// this earlier, but the CSP allows no inline scripts (SECURITY-ARCHITECTURE).
+applyTheme(readTheme());
 
 const rootElement = document.getElementById("root");
 
@@ -12,6 +19,9 @@ if (rootElement === null) {
 
 createRoot(rootElement).render(
   <StrictMode>
-    <App />
+    <App
+      queryClient={createQueryClient()}
+      router={createBrowserRouter(routes)}
+    />
   </StrictMode>,
 );

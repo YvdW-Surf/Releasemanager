@@ -17,15 +17,22 @@ apps/
   web/                  "@releasecalendar/web": the React + Vite SPA
     package.json        App dependencies; scripts dev, build, preview, test
     index.html          Entry HTML; mounts /src/main.tsx into #root (title: "ReleaseCalendar")
-    vite.config.ts      Vite + Vitest config (React plugin, dev server, jsdom; see ADR-0004, ADR-0007)
+    vite.config.ts      Vite + Vitest config (React plugin, dev server with /api proxy, jsdom; ADR-0004, ADR-0007)
     tsconfig.json       Solution file: references the two configs below
     tsconfig.app.json   Type-checks src/ (browser, DOM libs, vite/client types)
     tsconfig.node.json  Type-checks vite.config.ts (Node context)
     src/
-      main.tsx          createRoot + <StrictMode> + <App />
-      App.tsx           Single static component (named export, no props)
-      App.test.tsx      Smoke test
-      index.css         Global stylesheet (element selectors)
+      main.tsx          Applies the stored theme; createRoot + browser router + query client
+      App.tsx           Route table and providers (query client, toasts, router)
+      index.css         Theme tokens (light/dark), base element styles
+      api/              The only fetch calls: typed client (Zod-validated, CSRF, 401 handling),
+                        query client and keys, hooks for session, reference data, GitHub, releases
+      components/       Layout (header, theme switcher, error boundary), markdown view/editor,
+                        environment checklist, release fields, status badge, progress, toasts, states
+      routes/           Pages (home, public view, overview, new release, release detail) and
+                        their pure helpers (URL filters, form draft ↔ API request)
+      lib/              Formatting, colours, theme preference, class names
+      test-support/     Fake API (stands in for fetch) and renderApp()
   api/                  "@releasecalendar/api": the Fastify API (ADR-0009)
     package.json        Dependencies; scripts dev, start, test, db:generate
     tsconfig.json       Node 26 ESM (nodenext), Node types

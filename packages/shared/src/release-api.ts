@@ -165,6 +165,21 @@ export const userOptionSchema = z.strictObject({
 });
 export type UserOption = z.infer<typeof userOptionSchema>;
 
+/**
+ * `GET /api/auth/me`: the logged-in user. Never contains OIDC tokens. `csrfToken` goes into the
+ * `x-csrf-token` header of state-changing requests.
+ */
+export const currentUserSchema = z.strictObject({
+  sub: z.string(),
+  displayName: z.string(),
+  preferredUsername: z.string().nullable(),
+  nickname: z.string().nullable(),
+  name: z.string().nullable(),
+  email: z.string().nullable(),
+  csrfToken: z.string().min(1),
+});
+export type CurrentUser = z.infer<typeof currentUserSchema>;
+
 /** `GET /api/config`: the non-secret configuration (no repositories, no tokens). */
 export const clientConfigSchema = z.strictObject({
   applications: z.array(z.strictObject({ key: z.string(), label: z.string() })),

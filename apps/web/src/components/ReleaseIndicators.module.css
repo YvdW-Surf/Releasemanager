@@ -1,0 +1,55 @@
+.badge {
+  display: inline-block;
+  border-radius: 999px;
+  padding: 0 var(--space-2);
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.noStatus {
+  composes: badge;
+  border: 1px dashed var(--color-border);
+  color: var(--color-text-muted);
+  font-weight: 400;
+}
+
+.environment {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.dot {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.progress {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.progress progress {
+  width: 6rem;
+  accent-color: var(--color-success);
+}
+
+.warnings {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.warning {
+  background: var(--color-warning-bg);
+  color: var(--color-warning);
+  border-radius: var(--radius);
+  padding: 0 var(--space-2);
+  font-size: 0.8rem;
+  font-weight: 600;
+}

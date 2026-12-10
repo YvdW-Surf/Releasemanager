@@ -4,8 +4,8 @@
 
 ## Current state (verified)
 
-The application has no data flow: no state, context, stores, data fetching,
-routing or use of environment variables (`import.meta.env`).
+Implemented as described below (API in Phases 3–6, SPA in Phase 7). The SPA uses no
+environment variables (`import.meta.env`).
 
 ## Target architecture (decided)
 

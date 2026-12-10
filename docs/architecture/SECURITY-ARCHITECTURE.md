@@ -74,9 +74,14 @@
 
 ### Application
 
-- No authentication or authorization; no secrets or environment variables in source code.
-- No `dangerouslySetInnerHTML`.
-- No Content-Security-Policy.
+- Authentication, CSRF and rate limiting in the API (Phases 4–6); see the target controls above.
+- SPA (Phase 7): no secrets, no `VITE_` variables, no tokens in storage. The CSRF token is held
+  in memory only; `localStorage` holds only the theme choice.
+- No `dangerouslySetInnerHTML`. Markdown is rendered with `react-markdown` and `skipHtml`;
+  unsafe link targets such as `javascript:` are removed (tested). Links open with
+  `rel="noopener noreferrer"`.
+- Hiding pages for logged-out users is convenience only; the API enforces access.
+- No Content-Security-Policy yet (Phase 8).
 - The dev server binds to `127.0.0.1` only ([ADR-0007](../adr/0007-local-dev-server-configuration.md)).
 
 ### Repository

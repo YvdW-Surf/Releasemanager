@@ -15,6 +15,12 @@ In `apps/web/vite.config.ts` (moved from the root in Phase 1b):
 - `server.host: '127.0.0.1'`: the dev server listens only on the loopback interface.
 - `server.watch.usePolling: true`: file changes are detected by polling.
 
+- `server.proxy` (and `preview.proxy`): `/api` is forwarded to the API on
+  `http://127.0.0.1:3000` (Phase 7). The SPA, the session cookie and the OIDC callback
+  (`http://localhost:5173/api/auth/callback` in `config.example.yaml`) then share one origin,
+  as in production where the API serves the SPA. Run `npm run dev:api` and `npm run dev`
+  together.
+
 ## Consequences
 
 - The dev server is not exposed to the network.
