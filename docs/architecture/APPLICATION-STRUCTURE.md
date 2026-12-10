@@ -40,14 +40,18 @@ apps/
     vitest.config.ts    Longer test timeout (ADR-0004)
     drizzle/            Generated SQL migrations (do not edit by hand)
     src/
-      main.ts           Entry point: config, templates, database, listen, shutdown
-      app.ts            buildApp(): Fastify instance with error handler, auth plugins and routes
+      main.ts           Entry point: config, templates, database, SPA folder, listen, shutdown
+      startup.ts        Config and template loading shared by main.ts and cli/
+      cli/              seed.ts (npm run db:seed, development only), backup.ts (npm run db:backup)
+      app.ts            buildApp(): Fastify instance with error handler, headers/SPA, auth plugins and routes
       auth/             OIDC client, session store, session/CSRF/rate-limit plugins, access guard (ADR-0014)
       config/           YAML loading + Zod validation, secrets from the environment
       db/               Drizzle schema, openDatabase(), health check
-      http/             Request validation (Zod safeParse → 400), service errors → 400/404/409, generic 500
+      http/             Request validation (Zod safeParse → 400), service errors → 400/404/409, generic 500;
+                        web.ts: security headers (helmet, CSP) and the built SPA with index.html fallback
       routes/           HTTP handlers (health, auth, releases, config/users/templates/public, GitHub proxy)
-      services/         Business logic (releases, users, deployment templates, GitHub client with cache)
+      services/         Business logic (releases, users, deployment templates, GitHub client with cache,
+                        example data, backups)
       test-support/     Test fixtures: config, templates, logged-in app, fake OIDC provider, fake GitHub
 packages/
   shared/               "@releasecalendar/shared": domain schemas and release status rules (ADR-0011)
@@ -63,9 +67,14 @@ packages/
       *.test.ts         Unit tests (node environment)
 config/
   config.example.yaml   Example API configuration, also used by npm run dev:api
+  config.docker.yaml    Configuration for the Docker image (/data paths, 0.0.0.0); same applications and environments
   app-deployment-steps.md    Deployment steps template for application releases (placeholder, Q23)
   infra-deployment-steps.md  Deployment steps template for infrastructure releases (placeholder, Q23)
 data/                   Local SQLite database (git-ignored; created by the API)
+Dockerfile              Multi-stage image: SPA build, then API with production dependencies, non-root (ADR-0016)
+.dockerignore           Keeps node_modules, builds, data, docs, config, .git, .claude and .env files out of the build
+docker-compose.yml      Local run: mock login, data volume, seed on an empty database (docs/OPERATIONS.md)
+.github/workflows/      ci.yml: checks and Docker image build on pushes to main and pull requests (ADR-0016)
 .devcontainer/          Reference development environment (see ADR-0008)
 .claude/                AI-assistant charter, rules, skills, docs and permissions (see ADR-0006)
   hooks/                Empty directory, not tracked by git
@@ -73,11 +82,13 @@ docs/
   architecture/         Architecture documentation
   adr/                  Architecture Decision Records
   requirements/         ReleaseCalendar requirements specification
+  OPERATIONS.md         Docker run, production settings, backup and restore
 ```
 
 Root scripts: `typecheck`, `lint` and `format:check` (and `format`) run once for the whole repository; `test` and `build`
 run the script of every workspace that has one; `dev` and `preview` run the web workspace;
-`dev:api` runs the API with `config/config.example.yaml`.
+`dev:api` runs the API with `config/config.example.yaml`; `db:seed` and `db:backup` run the API's
+scripts (by default against the same configuration).
 A `dist/` folder may still exist at the repository root from builds before Phase 1b. It is
 git-ignored and no longer produced.
 

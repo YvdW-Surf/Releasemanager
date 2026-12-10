@@ -31,7 +31,11 @@ export interface LoggedInApp {
 export async function loggedInApp({
   now,
   github,
-}: Pick<AppDependencies, "now" | "github"> = {}): Promise<LoggedInApp> {
+  webRoot,
+}: Pick<
+  AppDependencies,
+  "now" | "github" | "webRoot"
+> = {}): Promise<LoggedInApp> {
   const database = openDatabase(IN_MEMORY);
   const app = await buildApp({
     config: testConfig(DEV_ENV),
@@ -40,6 +44,7 @@ export async function loggedInApp({
     logger: false,
     ...(now === undefined ? {} : { now }),
     ...(github === undefined ? {} : { github }),
+    ...(webRoot === undefined ? {} : { webRoot }),
   });
 
   const login = await app.inject({ method: "GET", url: "/api/auth/login" });

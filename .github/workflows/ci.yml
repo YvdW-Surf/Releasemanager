@@ -1,0 +1,101 @@
+# Continuous integration (ADR-0016): every push to main and every pull request.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Read-only token: CI checks code, it never writes to the repository.
+permissions:
+  contents: read
+
+# A newer push to the same branch or pull request cancels the run still in progress.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # The Node version of the Docker image (Dockerfile, NODE_IMAGE). CI runs on that version only;
+  # the "Node version" step fails when the two drift apart.
+  NODE_VERSION: 26.14.0
+
+jobs:
+  checks:
+    name: Type check, lint, format, audit, tests, build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      # Actions are pinned to a full commit SHA (the tag in the comment), so a moved tag cannot
+      # change what runs here.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Node version matches the Docker image
+        run: grep -q "^ARG NODE_IMAGE=node:${NODE_VERSION}-slim$" Dockerfile
+
+      # --ignore-scripts: no dependency runs install scripts, as in the Dockerfile (Q19).
+      - name: Install dependencies
+        run: npm ci --ignore-scripts --no-fund
+
+      # Fails on high or critical advisories; moderate and low ones are listed only
+      # (developer decision, 2026-12-10).
+      - name: Dependency audit
+        run: npm audit --audit-level=high
+
+      # tsc -b instead of the specification's tsc --noEmit (ADR-0002, ADR-0016).
+      - name: Type check
+        run: npm run typecheck
+
+      - name: ESLint
+        run: npm run lint
+
+      - name: Prettier
+        run: npm run format:check
+
+      - name: Tests
+        run: npm test
+
+      - name: Production build
+        run: npm run build
+
+  docker:
+    name: Docker image
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build image
+        run: docker build --pull --tag releasecalendar:ci .
+
+      # Starts the image as docker-compose.yml does (mock login, example data) and checks that
+      # the API and the SPA answer. Not pushed anywhere.
+      - name: Smoke test
+        run: |
+          docker run --detach --name app --publish 127.0.0.1:3000:3000 \
+            --env NODE_ENV=development --env AUTH_MODE=dev \
+            --env CONFIG_PATH=/config/config.docker.yaml \
+            --volume "$PWD/config:/config:ro" \
+            releasecalendar:ci \
+            sh -c 'node apps/api/src/cli/seed.ts && exec node apps/api/src/main.ts'
+          for attempt in $(seq 1 30); do
+            curl --silent --fail http://127.0.0.1:3000/api/health && break
+            sleep 1
+          done
+          curl --silent --fail http://127.0.0.1:3000/api/health
+          curl --silent --fail http://127.0.0.1:3000/releases/1 | grep -q '<div id="root">'
+          test "$(curl --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:3000/api/releases)" = 401
+          test "$(docker exec app id -un)" = node
+
+      - name: Container log
+        if: always()
+        run: docker logs app || true

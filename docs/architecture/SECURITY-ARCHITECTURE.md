@@ -53,7 +53,11 @@
 ### Output and browser
 
 - CSP via `@fastify/helmet`: `default-src 'self'`; `script-src 'self'`; `style-src 'self'`;
-  `connect-src 'self'`; `img-src 'self' data:`; `form-action` includes the OIDC host.
+  `connect-src 'self'`; `img-src 'self' data:`; `form-action` includes the OIDC host
+  (implemented, Phase 8, `http/web.ts`). Also `script-src-attr 'none'`, `object-src 'none'`,
+  `base-uri 'self'`, `frame-ancestors 'none'`, `font-src 'self'`. Outside development:
+  `upgrade-insecure-requests` and HSTS; in development neither, so `http://localhost` works.
+  Helmet's other headers (for example `X-Content-Type-Options: nosniff`) at their defaults.
 - No inline scripts or styles in the build.
 - React escapes output; no `dangerouslySetInnerHTML`.
 - Markdown (deployment steps, release notes) rendered without raw HTML.
@@ -81,7 +85,12 @@
   unsafe link targets such as `javascript:` are removed (tested). Links open with
   `rel="noopener noreferrer"`.
 - Hiding pages for logged-out users is convenience only; the API enforces access.
-- No Content-Security-Policy yet (Phase 8).
+- CSP and security headers on every response (Phase 8, see above).
+- Container (Phase 8): runs as the image's non-root `node` user; dependencies installed with
+  `--ignore-scripts`; tests, test helpers, `.env` files, `.git` and `.claude` are not in the image.
+- `db:seed` refuses to run unless `NODE_ENV=development`, so made-up data cannot reach a real
+  database by accident.
+- Backups contain personal data and the sessions' OIDC tokens ([OPERATIONS.md](../OPERATIONS.md)).
 - The dev server binds to `127.0.0.1` only ([ADR-0007](../adr/0007-local-dev-server-configuration.md)).
 
 ### Repository
@@ -101,12 +110,17 @@
 
 ### Dependency security
 
-- No CI yet. Planned: GitHub Actions ([ADR-0016](../adr/0016-single-container-deployment-and-ci.md)).
-  Vulnerability scanning (for example `npm audit`) is not in the specification's CI steps.
+- CI (Phase 9, `.github/workflows/ci.yml`) runs `npm audit --audit-level=high`: high and
+  critical advisories fail the build, moderate and low ones are only listed (developer
+  decision, 2026-12-10). At that date: 4 moderate, all through the dev-only `drizzle-kit`
+  (old `esbuild`), no non-breaking fix.
+- CI runs with a read-only token (`permissions: contents: read`), does not keep the checkout
+  credentials, installs with `--ignore-scripts`, and pins actions to commit SHAs. It uses
+  only GitHub's own actions (`actions/checkout`, `actions/setup-node`). It has no secrets
+  and publishes nothing.
 
 ## Open decisions
 
 - Q18: confirm the hosting interpretation above (Phase 4).
 - Q20: session store (Phase 4). See [OPEN-QUESTIONS.md](OPEN-QUESTIONS.md).
-- Dependency vulnerability scanning in CI.
 - Backup protection: backups (triggered by host cron, Q21) contain personal data.

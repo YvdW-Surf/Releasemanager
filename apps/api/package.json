@@ -7,13 +7,17 @@
     "dev": "NODE_ENV=development AUTH_MODE=dev CONFIG_PATH=../../config/config.example.yaml node --watch src/main.ts",
     "start": "node src/main.ts",
     "test": "vitest run",
-    "db:generate": "drizzle-kit generate"
+    "db:generate": "drizzle-kit generate",
+    "db:seed": "NODE_ENV=${NODE_ENV:-development} CONFIG_PATH=${CONFIG_PATH:-../../config/config.example.yaml} node src/cli/seed.ts",
+    "db:backup": "CONFIG_PATH=${CONFIG_PATH:-../../config/config.example.yaml} node src/cli/backup.ts"
   },
   "dependencies": {
     "@fastify/cookie": "^11.1.5",
     "@fastify/csrf-protection": "^8.0.2",
+    "@fastify/helmet": "^13.2.1",
     "@fastify/rate-limit": "^11.3.0",
     "@fastify/session": "^11.2.1",
+    "@fastify/static": "^11.0.0",
     "@releasecalendar/shared": "*",
     "better-sqlite3": "^13.2.0",
     "drizzle-orm": "^0.45.4",

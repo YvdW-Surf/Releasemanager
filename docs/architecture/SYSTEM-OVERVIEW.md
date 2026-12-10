@@ -31,7 +31,7 @@ The product name is **ReleaseCalendar** (Q22). The npm packages are `releasecale
 | Tests | Vitest 5; SPA tests with React Testing Library, user-event and jsdom against a fake API ([ADR-0004](../adr/0004-vitest-as-test-runner.md)) |
 | Package manager | npm with lockfile |
 | Development environment | Dev container, Node 26 ([ADR-0008](../adr/0008-dev-container-as-reference-environment.md)) |
-| CI | None |
+| CI | GitHub Actions on pushes to `main` and pull requests: checks job and Docker image job ([ADR-0016](../adr/0016-single-container-deployment-and-ci.md)) |
 
 ## Target architecture (decided)
 

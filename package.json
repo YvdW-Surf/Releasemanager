@@ -10,6 +10,8 @@
   "scripts": {
     "dev": "npm run dev -w @releasecalendar/web",
     "dev:api": "npm run dev -w @releasecalendar/api",
+    "db:seed": "npm run db:seed -w @releasecalendar/api",
+    "db:backup": "npm run db:backup -w @releasecalendar/api",
     "build": "npm run build --workspaces --if-present",
     "preview": "npm run preview -w @releasecalendar/web",
     "lint": "eslint .",

@@ -35,9 +35,9 @@
 | Q12 | Naming rule for `GITHUB_TOKEN_<APP>`? | Application key in upper case, with every non-alphanumeric character replaced by `_` (`OpenConext-myconext` → `GITHUB_TOKEN_OPENCONEXT_MYCONEXT`). | Decided |
 | Q13 | SURFconext: client registered, claims released, `localhost` redirects allowed? | Yes to all (stated by the developer). | Decided |
 | Q14 | Is anything from the "PHP/MariaDB specification" still needed? | No. | Decided |
-| Q19 | SQLite driver: `better-sqlite3` or `node:sqlite`? | `better-sqlite3` 13 (prebuilt binaries, no install script). Stable Drizzle has no `node:sqlite` driver. | Decided |
+| Q19 | SQLite driver: `better-sqlite3` or `node:sqlite`? | `better-sqlite3` 13 (prebuilt binaries for Linux, macOS and Windows in the package). Stable Drizzle has no `node:sqlite` driver. **Correction (Phase 8):** the package has no lifecycle scripts, but it ships a `binding.gyp`, so a fresh `npm ci` tries an implicit `node-gyp` build (fails without Python and a compiler). The Dockerfile uses `npm ci --ignore-scripts`; the prebuilt binary then loads (verified with a production-only install, 2026-12-10). | Decided |
 | Q20 | Session store for `@fastify/session`? | **Own store** on the SQLite `sessions` table (`SqliteSessionStore`), no extra dependency (Phase 4). | Decided |
-| Q21 | Backup trigger and restore procedure? | Daily backup triggered by **host cron**. Restore procedure not defined yet. | Decided (trigger); Open (restore, Phase 8) |
+| Q21 | Backup trigger and restore procedure? | Daily backup triggered by **host cron** (`node apps/api/src/cli/backup.ts` via `docker compose exec`), SQLite online backup, **newest 14 kept**. Restore: **documented manual steps** in [OPERATIONS.md](../OPERATIONS.md), no restore script (developer decision, 2026-12-10). | Decided |
 
 ## Security
 
@@ -53,6 +53,6 @@
 | ID | Question | Answer | Status |
 |---|---|---|---|
 | Q22 | Product name | **ReleaseCalendar**. Renaming the npm package and the `index.html` title are configuration changes for Phase 1. | Decided |
-| Q23 | Confluence content (deployment steps, infra template, rollback section, example releases) | — Placeholder templates in `config/` since Phase 5. | Open (Phase 8) |
+| Q23 | Confluence content (deployment steps, infra template, rollback section, example releases) | — Placeholder templates in `config/` since Phase 5; made-up seed data since Phase 8 (`services/seed.ts`), covering every state the specification lists. | Open: replace both when the Confluence content is available |
 | Q24 | Test file location and export style | Tests next to the code (`*.test.ts(x)`); named exports. | Decided |
 | Q25 | Store the specification in the repository? | Yes: [`docs/requirements/RELEASECALENDAR-SPEC.md`](../requirements/RELEASECALENDAR-SPEC.md). | Decided |

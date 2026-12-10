@@ -7,6 +7,7 @@ import { registerAuth } from "./auth/plugin.ts";
 import type { AppConfig } from "./config/schema.ts";
 import type { DatabaseConnection } from "./db/client.ts";
 import { registerErrorHandler } from "./http/responses.ts";
+import { registerWeb } from "./http/web.ts";
 import { registerAuthRoutes } from "./routes/auth.ts";
 import { registerGithubRoutes } from "./routes/github.ts";
 import { registerReferenceRoutes } from "./routes/config.ts";
@@ -29,6 +30,8 @@ export interface AppDependencies {
   readonly now?: () => Date;
   /** Replaces the GitHub client (fake fetch); used by tests. */
   readonly github?: GithubClient;
+  /** The built SPA (apps/web/dist), served outside /api. Undefined: serve only /api. */
+  readonly webRoot?: string;
 }
 
 /** Builds the Fastify application without starting to listen, so tests can use `inject()`. */
@@ -40,6 +43,7 @@ export async function buildApp({
   oidc,
   now,
   github,
+  webRoot,
 }: AppDependencies): Promise<FastifyInstance> {
   const app = Fastify({
     logger: logger ? loggerOptions : false,
@@ -47,6 +51,7 @@ export async function buildApp({
   });
 
   registerErrorHandler(app);
+  await registerWeb(app, config, webRoot);
   await registerAuth(app, config.session, database);
 
   registerHealthRoutes(app, database);

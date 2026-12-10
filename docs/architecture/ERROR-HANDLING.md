@@ -22,6 +22,8 @@
 | Unexpected error (for example a database error) | 500 `{ error: "internal", message: "Internal server error" }`; details only in the log. 4xx errors from Fastify and plugins (bad JSON, CSRF, rate limit) keep their own response (implemented, Phase 5) |
 | Body-less request (`DELETE`) sent with `Content-Type: application/json` | 400 from Fastify (empty JSON body): the SPA must not send that header without a body |
 | No valid session | 401 `{ error: "unauthorized" }`, also for unknown `/api` paths (implemented, Phase 4) |
+| Unknown `/api` path with a session; non-GET request outside `/api` | 404 `{ error: "not_found", message: "Not found" }` (implemented, Phase 8) |
+| Unknown path outside `/api` (GET) | `index.html`, so the SPA shows the page or its own "Page not found" (implemented, Phase 8) |
 | Missing or invalid CSRF token | 403 from `@fastify/csrf-protection` (implemented, Phase 4) |
 | Release changed since the edit started | 409 `{ error: "conflict", message }` on manual save (implemented, Phase 5) |
 | Too many requests (auth, GitHub proxy, public list) | 429 from the rate limiter: auth 20, GitHub proxy 30, public list 60 per minute per IP (implemented) |

@@ -1,0 +1,16 @@
+# Only what the Dockerfile copies is needed; keep secrets, data and local builds out.
+**/node_modules
+**/dist
+**/coverage
+**/*.tsbuildinfo
+**/*.log
+.git
+.claude
+.devcontainer
+.vscode
+data
+docs
+config
+.env
+.env.*
+**/*.local

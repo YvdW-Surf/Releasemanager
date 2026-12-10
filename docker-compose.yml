@@ -1,0 +1,32 @@
+# Local run of the production image (specification, "Deployment"):
+#   docker compose up --build    → http://localhost:3000
+# Creates the database on the "data" volume, applies migrations, seeds example data when the
+# database is empty, and logs in with the mock login (no SURFconext needed).
+#
+# This is development mode (NODE_ENV=development, AUTH_MODE=dev): never expose it to a network.
+# A real deployment sets NODE_ENV=production, OIDC settings and secrets (config.docker.yaml).
+#
+# Backup (Q21), daily from host cron, for example:
+#   0 3 * * * cd /path/to/repo && docker compose exec -T app node apps/api/src/cli/backup.ts
+services:
+  app:
+    build: .
+    image: releasecalendar:local
+    init: true
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      NODE_ENV: development
+      AUTH_MODE: dev
+      CONFIG_PATH: /config/config.docker.yaml
+    volumes:
+      - ./config:/config:ro
+      - data:/data
+    # Seed only fills an empty database, then the API starts (migrations run on startup).
+    command:
+      - sh
+      - -c
+      - node apps/api/src/cli/seed.ts && exec node apps/api/src/main.ts
+
+volumes:
+  data:
