@@ -41,7 +41,7 @@ applications:
 environments:
   - { key: test2, label: Test 2, production: false, rank: 1 }
   - { key: test, label: Test, production: false, rank: 2 }
-  - { key: 4eset, label: 4e set, production: false, rank: 3 }
+  - { key: 4eset, label: 4e set, production: true, rank: 3 }
   - {
       key: accblauw,
       label: Acc blauw,
@@ -70,16 +70,28 @@ environments:
       rank: 7,
       color: "#dc2626",
     }
+  - {
+      key: loadbalancer 100% rood,
+      label: Loadbalancer 100% rood,
+      production: false,
+    }
+  - {
+      key: loadbalancer 100% blauw,
+      label: Loadbalancer 100% blauw,
+      production: false,
+    }
   - { key: loadbalancer 50/50, label: Loadbalancer 50/50, production: false }
 
-# Checklist of a new release, in this order.
+# Checklist of a new release, in this order (Confluence "Template nieuwe app-release").
 defaultEnvironments:
   - test2
   - test
-  - accrood
   - accblauw
+  - accrood
   - 4eset
+  - loadbalancer 100% rood
   - prodblauw
+  - loadbalancer 100% blauw
   - prodrood
   - loadbalancer 50/50
 

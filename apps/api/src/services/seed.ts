@@ -6,9 +6,11 @@ import { DEV_USER } from "../routes/auth.ts";
 import type { ReleaseService } from "./releases.ts";
 import { upsertUser } from "./users.ts";
 
-// Example data for local runs (specification, "Example Data"). Made up: the Confluence examples
-// are not available yet (Q23). Dates are relative to today, so "behind" and "upcoming" stay
-// meaningful. Only the configured applications and default environments are used.
+// Example data for local runs (specification, "Example Data"). Release numbers, versions and
+// descriptions follow the Confluence release overview (Q23); people are made up and dates are
+// relative to today, so "behind" and "upcoming" stay meaningful. Application 0 stands for eduID
+// (myconext), application 1 for Invite. Only the configured applications and default
+// environments are used.
 
 /** Example colleagues; the mock-login developer is responsible for some releases too. */
 export const EXAMPLE_USERS: readonly SessionUser[] = [
@@ -48,9 +50,9 @@ const EXAMPLES: readonly ExampleRelease[] = [
   {
     // Complete: everything installed, in the past.
     application: 0,
-    releaseNr: 1,
-    version: "8.5.4",
-    description: "Example: a completed release",
+    releaseNr: 731,
+    version: "8.5.5",
+    description: "eduID 8.5.5 (security fix)",
     responsible: "example-anna",
     firstDay: -30,
     everyDays: 3,
@@ -59,10 +61,9 @@ const EXAMPLES: readonly ExampleRelease[] = [
   {
     // In progress; its production dates overlap with the next release.
     application: 0,
-    releaseNr: 2,
-    version: "8.5.5",
-    description:
-      "Example: in progress, production overlaps with another release",
+    releaseNr: 737,
+    version: "8.5.6",
+    description: "eduID 8.5.6 (security fix)",
     responsible: DEV_USER.sub,
     firstDay: -6,
     everyDays: 2,
@@ -71,9 +72,9 @@ const EXAMPLES: readonly ExampleRelease[] = [
   {
     // Same schedule as the release above, other application: overlapping production dates.
     application: 1,
-    releaseNr: 1,
-    version: "1.2.5",
-    description: "Example: production on the same day as another release",
+    releaseNr: 702,
+    version: "1.2.4",
+    description: "Invite 1.2.4",
     responsible: "example-bram",
     firstDay: -6,
     everyDays: 2,
@@ -82,9 +83,9 @@ const EXAMPLES: readonly ExampleRelease[] = [
   {
     // Behind: the second environment should have been installed days ago.
     application: 1,
-    releaseNr: 2,
+    releaseNr: 736,
     version: "1.2.6",
-    description: "Example: behind schedule",
+    description: "Invite 1.2.6",
     responsible: DEV_USER.sub,
     firstDay: -10,
     everyDays: 3,
@@ -93,9 +94,9 @@ const EXAMPLES: readonly ExampleRelease[] = [
   {
     // Not started: everything in the future.
     application: 0,
-    releaseNr: 3,
+    releaseNr: 738,
     version: "8.6.0",
-    description: "Example: planned, not started",
+    description: "eduID 8.6.0 (made-up future release)",
     responsible: "example-anna",
     firstDay: 14,
     everyDays: 2,
@@ -104,9 +105,9 @@ const EXAMPLES: readonly ExampleRelease[] = [
   {
     // Infrastructure release without dates.
     application: 1,
-    releaseNr: 3,
-    version: "infra-2026.1",
-    description: "Example: infrastructure release, not planned yet",
+    releaseNr: 735,
+    version: "lb-2026.12",
+    description: "Load balancer changes",
     responsible: "example-bram",
     firstDay: 0,
     everyDays: 0,

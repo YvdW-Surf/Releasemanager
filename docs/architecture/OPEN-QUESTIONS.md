@@ -26,6 +26,7 @@
 | Q26 | Q9 follow-up: the specification has a unique index on (`application`, `version`). Replace it with (`application`, `release_nr`), or keep both? | **Both**: unique (`application`, `release_nr`) and unique (`application`, `version`). | Decided |
 | Q28 | A user can delete an environment row from one release. Which production environments count for "complete" and the production date? | Only the production rows in the release's **own list**. A release without production rows is never complete and has no production date. | Decided |
 | Q27 | Q9 follow-up: what happens with a GitHub tag that is not a plain number (for example `v1.2.0`)? Skip it, strip a prefix, or let the user type the number? | Resolved by the revised Q9: tags are versions, so any tag is used as is. Tags outside `[A-Za-z0-9._+-]` (max 100) are skipped. **Pre-releases are offered too, flagged** (`prerelease: true`); drafts never. | Decided |
+| Q29 | The Confluence app release template differs from the environment config: 4e set counts as production there, ACC blue goes before red, and there are three load balancer steps. Follow the template? | **Yes.** `4eset` is a production environment (it counts for complete, the production date and overlaps); default order `test2`, `test`, `accblauw`, `accrood`, `4eset`, `loadbalancer 100% rood`, `prodblauw`, `loadbalancer 100% blauw`, `prodrood`, `loadbalancer 50/50`. The new load balancer rows have no rank (Q4). Status ranks unchanged. This overrides the default list in the specification. | Decided |
 
 ## Integrations and configuration
 
@@ -53,6 +54,6 @@
 | ID | Question | Answer | Status |
 |---|---|---|---|
 | Q22 | Product name | **ReleaseCalendar**. Renaming the npm package and the `index.html` title are configuration changes for Phase 1. | Decided |
-| Q23 | Confluence content (deployment steps, infra template, rollback section, example releases) | — Placeholder templates in `config/` since Phase 5; made-up seed data since Phase 8 (`services/seed.ts`), covering every state the specification lists. | Open: replace both when the Confluence content is available |
+| Q23 | Confluence content (deployment steps, infra template, rollback section, example releases) | **Mostly received.** App deployment steps from "Template nieuwe app-release" in `config/app-deployment-steps.md`. Example releases from the release overview in `services/seed.ts`, anonymised (made-up people, no internal links). Rollback: the template has only a placeholder, so new releases keep an empty rollback field. The template also changed the environment config (Q29). Infrastructure steps from the infra release template in `config/infra-deployment-steps.md` (production host name and internal dashboard link replaced; its rollback section belongs in the release rollback field). | Decided |
 | Q24 | Test file location and export style | Tests next to the code (`*.test.ts(x)`); named exports. | Decided |
 | Q25 | Store the specification in the repository? | Yes: [`docs/requirements/RELEASECALENDAR-SPEC.md`](../requirements/RELEASECALENDAR-SPEC.md). | Decided |
